@@ -1,0 +1,35 @@
+# ── Dependencies ──────────────────────────────────────────────────────
+backend/node_modules/
+node_modules/
+
+# ── Environment variables (contain secrets) ───────────────────────────
+backend/.env
+.env
+*.env
+!*.env.example
+
+# ── SQLite database files (local data, not for version control) ───────
+backend/db/*.db
+backend/db/*.db-shm
+backend/db/*.db-wal
+
+# ── Tool / IDE folders ────────────────────────────────────────────────
+.claude/
+.sixth/
+.vscode/
+.idea/
+
+# ── OS junk ──────────────────────────────────────────────────────────
+Thumbs.db
+desktop.ini
+.DS_Store
+ehthumbs.db
+
+# ── Logs ─────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+nodemon-debug.log*
+
+# ── Misc temp files ───────────────────────────────────────────────────
+*.tmp
+*.temp

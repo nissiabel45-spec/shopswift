@@ -1,0 +1,393 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop — ShopSwift</title>
+  <link rel="stylesheet" href="assets/edit.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+</head>
+<body class="shop-page">
+
+  <div id="header-placeholder"></div>
+
+  <!-- SHOP HERO BANNER -->
+  <div class="shop-hero" id="shop-hero">
+    <div class="shop-hero-pattern"></div>
+  </div>
+
+  <!-- SHOP PROFILE BAR -->
+  <div class="shop-profile-bar">
+    <div class="shop-profile-inner">
+      <div class="shop-profile-avatar" id="shop-avatar"></div>
+      <div class="shop-profile-info">
+        <div class="shop-profile-name" id="shop-name">Loading...</div>
+        <div class="shop-profile-meta" id="shop-meta"></div>
+        <div class="shop-profile-actions">
+          <button class="btn-message" id="btn-message" onclick="openChat()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:5px"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            Message Seller
+          </button>
+          <button class="btn-follow" id="follow-btn" onclick="toggleFollow()">
+            <i class="ti ti-heart"></i> Follow Shop
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP TAB BAR -->
+  <div class="shop-tabs-bar">
+    <button class="shop-tab active" onclick="showShopPanel('products', this)">All Products</button>
+    <button class="shop-tab" onclick="showShopPanel('categories', this)">Categories</button>
+    <button class="shop-tab" onclick="showShopPanel('reviews', this)">Reviews</button>
+    <button class="shop-tab" onclick="showShopPanel('about', this)">About</button>
+  </div>
+
+  <!-- SHOP CONTENT -->
+  <div class="shop-content">
+
+    <!-- Products Panel -->
+    <div class="shop-panel active" id="panel-products">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px;">
+        <div style="font-size:15px;font-weight:600;color:#374151;" id="products-count">Loading products...</div>
+        <select style="height:38px;padding:0 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;color:#374151;background:#fff;outline:none;" onchange="sortProducts(this.value)">
+          <option value="default">Default</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="popular">Most Popular</option>
+        </select>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
+    </div>
+
+    <!-- Categories Panel -->
+    <div class="shop-panel" id="panel-categories">
+      <div id="cat-groups"></div>
+    </div>
+
+    <!-- Reviews Panel -->
+    <div class="shop-panel" id="panel-reviews">
+      <div id="reviews-list"></div>
+      <div id="review-form-wrap" style="display:none;margin-top:20px;"></div>
+    </div>
+
+    <!-- About Panel -->
+    <div class="shop-panel" id="panel-about">
+      <div class="shop-about-card">
+        <h2 style="font-size:18px;font-weight:700;color:#1c1c1c;margin:0 0 12px;" id="about-name">About this shop</h2>
+        <p style="font-size:14px;color:#374151;line-height:1.7;margin:0 0 20px;" id="about-desc"></p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;" id="about-stats"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const coverBg = {
+      "Food & Drinks":      "linear-gradient(135deg,#bfdbfe,#a7f3d0)",
+      "Fashion & Clothing": "linear-gradient(135deg,#fce7f3,#fbcfe8)",
+      "Electronics":        "linear-gradient(135deg,#dbeafe,#bfdbfe)",
+      "Crafts & Art":       "linear-gradient(135deg,#fef3c7,#fde68a)",
+      "Agriculture":        "linear-gradient(135deg,#bfdbfe,#bbf7d0)",
+      "Beauty & Health":    "linear-gradient(135deg,#fce7f3,#f5d0fe)",
+      "Services":           "linear-gradient(135deg,#e0e7ff,#c7d2fe)",
+      "Home & Garden":      "linear-gradient(135deg,#ecfdf5,#bfdbfe)",
+    };
+
+    let shop = null;
+    let allProducts = [];
+    let followed = false;
+
+    function productImgHTML(p) {
+      if (p.image_url) return `<img src="${p.image_url}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="${p.name}">`;
+      return `<i class="ti ti-${p.icon || 'package'}" style="font-size:2.5rem;color:#9ca3af;"></i>`;
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      if (!id) { showError('No shop ID specified.'); return; }
+
+      try {
+        shop = await ShopsAPI.get(id);
+      } catch (err) {
+        showError('Shop not found or unavailable.');
+        return;
+      }
+
+      allProducts = await ShopsAPI.products(shop.id).catch(() => []);
+
+      document.title = shop.name + ' — ShopSwift';
+
+      document.getElementById('shop-hero').style.background =
+        shop.logo_url
+          ? `url('${shop.logo_url}') center/cover no-repeat`
+          : (coverBg[shop.cat] || 'linear-gradient(135deg,#2563eb,#1d4ed8)');
+
+      document.getElementById('shop-avatar').innerHTML = shop.emoji || '<i class="ti ti-building-store" style="font-size:1.8rem;color:#6b7280;"></i>';
+
+      document.getElementById('shop-name').innerHTML =
+        shop.name +
+        (shop.verified ? `<span class="verified-badge-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><path d="M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+          Verified</span>` : '');
+
+      document.getElementById('shop-meta').innerHTML = `
+        <span><i class="ti ti-map-pin"></i> ${shop.loc}</span>
+        <span><i class="ti ti-tag"></i> ${shop.cat}</span>
+        <span style="font-weight:600;">${shop.rating > 0 ? `<span style="color:#d4a017;">${Number(shop.rating).toFixed(1)} ★</span> <span style="color:#6b7280;font-weight:400;">(${shop.review_count || 0} reviews)</span>` : '<span style="color:#9ca3af;font-weight:400;font-size:13px;">No ratings yet</span>'}</span>
+        <span><i class="ti ti-package"></i> ${allProducts.length} products</span>
+      `;
+
+      renderProducts(allProducts);
+      renderCategories();
+      renderAbout();
+
+      const _u = Auth.getUser();
+      const _wrap = document.getElementById('review-form-wrap');
+      _wrap.style.display = 'block';
+      if (!Auth.isLoggedIn()) {
+        _wrap.innerHTML = `<p style="color:#6b7280;font-size:14px;margin-top:12px;"><a href="project.html?redirect=${encodeURIComponent(window.location.href)}" style="color:#2563eb;">Sign in</a> to leave a review.</p>`;
+      } else if (_u?.role !== 'buyer') {
+        _wrap.innerHTML = `<p style="color:#9ca3af;font-size:13px;margin-top:12px;font-style:italic;">Only buyers can post reviews.</p>`;
+      } else {
+        _wrap.innerHTML = buildReviewForm();
+      }
+    }
+
+    function showError(msg) {
+      document.getElementById('shop-name').textContent = msg;
+      document.getElementById('shop-meta').textContent = '';
+      document.getElementById('product-grid').innerHTML =
+        `<div style="grid-column:1/-1;text-align:center;padding:60px;color:#9ca3af;">${msg}</div>`;
+    }
+
+    function renderProducts(list) {
+      document.getElementById('products-count').textContent =
+        `${list.length} product${list.length !== 1 ? 's' : ''}`;
+      if (!list.length) {
+        document.getElementById('product-grid').innerHTML =
+          `<div style="grid-column:1/-1;text-align:center;padding:3rem;color:#9ca3af;">
+             <i class="ti ti-box-off" style="font-size:48px;display:block;margin-bottom:12px;"></i>
+             <p style="font-size:15px;">No products listed yet.</p>
+           </div>`;
+        return;
+      }
+      document.getElementById('product-grid').innerHTML = list.map(p => `
+        <a class="product-card" href="product.html?id=${p.id}">
+          <div class="product-img" style="${p.image_url ? 'padding:0;overflow:hidden;' : 'display:flex;align-items:center;justify-content:center;'}">
+            ${productImgHTML(p)}
+          </div>
+          <div class="product-body">
+            <div class="product-title">${p.name}</div>
+            <div class="product-price">FCFA ${p.price.toLocaleString()}</div>
+            <div class="product-stock">${p.stock > 10 ? 'In stock' : p.stock > 0 ? `Only ${p.stock} left` : 'Out of stock'}</div>
+          </div>
+          <button class="product-add-btn" onclick="handleAddToCart(event,'${p.id}',this)">Add to Cart</button>
+        </a>
+      `).join('');
+    }
+
+    function sortProducts(val) {
+      let list = [...allProducts];
+      if (val === 'price-low')  list.sort((a, b) => a.price - b.price);
+      else if (val === 'price-high') list.sort((a, b) => b.price - a.price);
+      else if (val === 'popular')    list.sort((a, b) => (b.sold || 0) - (a.sold || 0));
+      renderProducts(list);
+    }
+
+    function renderCategories() {
+      const cats = {};
+      allProducts.forEach(p => {
+        const c = p.cat || 'Other';
+        if (!cats[c]) cats[c] = [];
+        cats[c].push(p);
+      });
+      document.getElementById('cat-groups').innerHTML = Object.entries(cats).map(([cat, items]) => `
+        <div style="margin-bottom:2rem;">
+          <h3 style="font-size:16px;font-weight:700;color:#1c1c1c;margin:0 0 1rem;padding-bottom:8px;border-bottom:2px solid #e0f2fe;">
+            ${cat} <span style="color:#6b7280;font-weight:400;font-size:13px;">(${items.length})</span>
+          </h3>
+          <div class="product-grid">${items.map(p => `
+            <a class="product-card" href="product.html?id=${p.id}">
+              <div class="product-img" style="${p.image_url ? 'padding:0;overflow:hidden;' : 'display:flex;align-items:center;justify-content:center;'}">
+                ${productImgHTML(p)}
+              </div>
+              <div class="product-body">
+                <div class="product-title">${p.name}</div>
+                <div class="product-price">FCFA ${p.price.toLocaleString()}</div>
+              </div>
+              <button class="product-add-btn" onclick="handleAddToCart(event,'${p.id}',this)">Add to Cart</button>
+            </a>
+          `).join('')}</div>
+        </div>
+      `).join('') || `<p style="color:#9ca3af;">No products yet.</p>`;
+    }
+
+    async function renderReviews() {
+      const el = document.getElementById('reviews-list');
+      el.innerHTML = '<p style="color:#9ca3af;padding:20px;text-align:center;">Loading reviews...</p>';
+      let reviews = [];
+      try { reviews = await ReviewsAPI.list(shop.id); } catch (_) {}
+
+      el.innerHTML = `
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:1.5rem;background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(0,0,0,0.07);">
+          <div style="text-align:center;">
+            <div style="font-size:48px;font-weight:800;color:#2563eb;">${shop.rating > 0 ? Number(shop.rating).toFixed(1) : '—'}</div>
+            <div style="color:#d4a017;font-size:18px;">${'★'.repeat(shop.rating > 0 ? Math.round(shop.rating) : 0)}${'☆'.repeat(shop.rating > 0 ? 5 - Math.round(shop.rating) : 5)}</div>
+            <div style="font-size:12px;color:#6b7280;">${shop.review_count || 0} reviews</div>
+          </div>
+          <div style="flex:1;">
+            ${[5,4,3,2,1].map(n => `
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <span style="font-size:12px;color:#6b7280;width:8px;">${n}</span>
+                <span style="color:#d4a017;font-size:12px;">★</span>
+                <div style="flex:1;height:6px;background:#f3f4f6;border-radius:3px;overflow:hidden;">
+                  <div style="height:100%;background:#d4a017;width:${reviews.length ? Math.round(reviews.filter(r=>r.rating===n).length/reviews.length*100) : (n===5?100:0)}%;border-radius:3px;"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        ${reviews.length ? reviews.map(r => `
+          <div class="review-card">
+            <div class="review-header">
+              <div class="review-avatar">${(r.reviewerName || 'A')[0].toUpperCase()}</div>
+              <div>
+                <div style="font-size:14px;font-weight:600;color:#1c1c1c;">${r.reviewerName || 'Anonymous'}</div>
+                <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+              </div>
+              <div class="review-date">${new Date(r.created_at).toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</div>
+            </div>
+            <div class="review-text">${r.text}</div>
+            <button onclick="reportReview('${r.id}')" style="margin-top:6px;background:none;border:none;color:#9ca3af;font-size:11px;cursor:pointer;">Report</button>
+          </div>
+        `).join('') : '<p style="color:#9ca3af;text-align:center;padding:20px;">No reviews yet. Be the first!</p>'}
+      `;
+    }
+
+    function buildReviewForm() {
+      return `
+        <div class="review-card" style="background:#f9fafb;">
+          <h4 style="margin:0 0 12px;font-size:14px;font-weight:600;">Leave a Review</h4>
+          <div style="display:flex;gap:6px;margin-bottom:12px;" id="star-row">
+            ${[1,2,3,4,5].map(n =>
+              `<button onclick="setRating(${n})" id="star-${n}" style="background:none;border:none;font-size:22px;cursor:pointer;color:#d1d5db;">★</button>`
+            ).join('')}
+          </div>
+          <textarea id="review-text" rows="3" placeholder="Share your experience..." style="width:100%;padding:10px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px;resize:vertical;font-family:inherit;"></textarea>
+          <button onclick="submitReview()" style="margin-top:10px;padding:9px 20px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:14px;">Post Review</button>
+          <span id="review-msg" style="margin-left:12px;font-size:13px;color:#6b7280;"></span>
+        </div>`;
+    }
+
+    let selectedRating = 0;
+    function setRating(n) {
+      selectedRating = n;
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById('star-' + i).style.color = i <= n ? '#d4a017' : '#d1d5db';
+      }
+    }
+
+    async function submitReview() {
+      const _ru = Auth.getUser();
+      if (!_ru || _ru.role !== 'buyer') { alert('Only buyers can post reviews.'); return; }
+      if (!selectedRating) { alert('Please select a star rating.'); return; }
+      const text = document.getElementById('review-text').value.trim();
+      if (text.length < 5) { alert('Please write at least 5 characters.'); return; }
+      const msg = document.getElementById('review-msg');
+      msg.textContent = 'Posting...';
+      try {
+        await ReviewsAPI.create({ shop_id: shop.id, rating: selectedRating, text });
+        msg.textContent = '✓ Review posted!';
+        selectedRating = 0;
+        document.getElementById('review-text').value = '';
+        await renderReviews();
+      } catch (err) {
+        msg.textContent = err.message || 'Could not post review.';
+      }
+    }
+
+    async function reportReview(reviewId) {
+      if (!confirm('Report this review as inappropriate?')) return;
+      try {
+        await ReviewsAPI.report(reviewId);
+        alert('Review reported. Thank you.');
+      } catch (_) {}
+    }
+
+    function renderAbout() {
+      document.getElementById('about-name').textContent = 'About ' + shop.name;
+      document.getElementById('about-desc').textContent = shop.description || 'No description provided.';
+      document.getElementById('about-stats').innerHTML = `
+        <div style="background:#f9f8f6;border-radius:10px;padding:16px;text-align:center;">
+          <div style="font-size:24px;font-weight:800;color:#2563eb;">${allProducts.length}</div>
+          <div style="font-size:13px;color:#6b7280;">Products</div>
+        </div>
+        <div style="background:#f9f8f6;border-radius:10px;padding:16px;text-align:center;">
+          <div style="font-size:24px;font-weight:800;color:#2563eb;">${shop.rating > 0 ? Number(shop.rating).toFixed(1) : '—'}</div>
+          <div style="font-size:13px;color:#6b7280;">Avg. Rating</div>
+        </div>
+        <div style="background:#f9f8f6;border-radius:10px;padding:16px;text-align:center;">
+          <div style="font-size:24px;font-weight:800;color:#2563eb;">${shop.review_count || 0}</div>
+          <div style="font-size:13px;color:#6b7280;">Reviews</div>
+        </div>
+        <div style="background:#f9f8f6;border-radius:10px;padding:16px;text-align:center;">
+          <div style="font-size:24px;font-weight:800;color:#2563eb;"><i class="ti ti-map-pin"></i></div>
+          <div style="font-size:13px;color:#6b7280;">${shop.loc}</div>
+        </div>
+        ${shop.phone ? `<div style="background:#f9f8f6;border-radius:10px;padding:16px;text-align:center;">
+          <div style="font-size:13px;font-weight:700;color:#374151;">${shop.phone}</div>
+          <div style="font-size:13px;color:#6b7280;">Phone</div>
+        </div>` : ''}
+        ${shop.hours ? `<div style="background:#f9f8f6;border-radius:10px;padding:16px;text-align:center;">
+          <div style="font-size:13px;font-weight:700;color:#374151;">${shop.hours}</div>
+          <div style="font-size:13px;color:#6b7280;">Hours</div>
+        </div>` : ''}
+      `;
+    }
+
+    function showShopPanel(panel, btn) {
+      document.querySelectorAll('.shop-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.shop-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + panel).classList.add('active');
+      btn.classList.add('active');
+      if (panel === 'reviews' && shop) renderReviews();
+    }
+
+    function toggleFollow() {
+      followed = !followed;
+      const btn = document.getElementById('follow-btn');
+      btn.innerHTML = followed ? '<i class="ti ti-heart-filled"></i> Following' : '<i class="ti ti-heart"></i> Follow Shop';
+      btn.style.background = followed ? '#e0f2fe' : '';
+      btn.style.color = followed ? '#2563eb' : '';
+    }
+
+    function openChat() {
+      if (!Auth.isLoggedIn()) {
+        window.location.href = `project.html?redirect=${encodeURIComponent(window.location.href)}`;
+        return;
+      }
+      if (shop) window.location.href = `seller-dashboard.html?shop=${shop.id}&chat=1`;
+    }
+
+    function handleAddToCart(e, productId, btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      addToCartAndNotify(productId, 1, btn);
+    }
+
+    init();
+  </script>
+
+  <script>
+    fetch('header.html')
+      .then(r => r.text())
+      .then(html => { const ph = document.getElementById('header-placeholder'); ph.appendChild(document.createRange().createContextualFragment(html)); })
+      .catch(() => console.warn('header.html could not be loaded.'));
+  </script>
+</body>
+</html>

@@ -1,0 +1,532 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopSwift</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    /* ===================================
+       ROW 1 - fixed top bar (55px)
+    =================================== */
+    .header {
+      height: 55px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background-color: #fff;
+      border-bottom: 1px solid rgb(228, 228, 228);
+      z-index: 100;
+    }
+
+    .left-section {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .logo { height: 150px; }
+
+    .middle-section {
+      flex: 1;
+      margin-left: 70px;
+      margin-right: 20px;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .search-bar {
+      flex: 1;
+      height: 37px;
+      padding-left: 12px;
+      font-size: 15px;
+      border: 1px solid rgb(192, 192, 192);
+      border-radius: 20px;
+      box-shadow: inset 1px 2px 5px rgba(0,0,0,0.05);
+      outline: none;
+      min-width: 0;
+    }
+    .search-bar::placeholder { font-family: Roboto, Arial, sans-serif; font-size: 15px; }
+
+    .search-button {
+      flex-shrink: 0;
+      width: 90px;
+      height: 36px;
+      padding: 0;
+      background: #7494ec;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      color: #fff;
+      font-weight: 500;
+      margin-left: 10px;
+      transition: background 0.2s;
+    }
+    .search-button:hover { background: #6884d3; }
+
+    .right-section {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-right: 20px;
+      flex-shrink: 0;
+    }
+
+    .notifications-icon,
+    .shopping-cart {
+      height: 24px;
+      cursor: pointer;
+    }
+
+    /* icon wrapper + notification badge */
+    .icon-wrap { position: relative; display: inline-flex; align-items: center; }
+    .hdr-badge {
+      position: absolute;
+      top: -5px; right: -7px;
+      min-width: 16px; height: 16px;
+      background: #ef4444;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    /* hamburger - hidden on desktop */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: #333;
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* mobile search bar - hidden on desktop */
+    .mobile-search { display: none; }
+
+    /* ===================================
+       ROW 2 - fixed nav bar (46px)
+       position: fixed keeps it visible
+       on scroll, consistent across pages
+    =================================== */
+    .second-header {
+      position: fixed;
+      top: 55px;
+      left: 0;
+      right: 0;
+      z-index: 99;
+      background: #fff;
+      border-bottom: 1px solid rgb(228, 228, 228);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      height: 46px;
+    }
+
+    /* nav links container - scrolls horizontally without showing a bar */
+    .pages {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;       /* Firefox */
+      -ms-overflow-style: none;    /* IE/Edge */
+      gap: 0;
+      min-width: 0;
+    }
+    .pages::-webkit-scrollbar { display: none; }
+
+    /* reset paragraph margins inside nav */
+    .pages p,
+    .second-header p { margin: 0; }
+
+    /* individual nav link */
+    .about {
+      padding: 0 12px;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      color: #333;
+      user-select: none;
+      transition: color 0.2s;
+      font-family: 'DM Sans', Arial, sans-serif;
+    }
+    .about:hover { color: #7494ec; }
+
+    /* HOME item (icon + text) */
+    .p1 {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      padding-right: 4px;
+    }
+    .p1 p {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      color: #333;
+      transition: color 0.2s;
+      font-family: 'DM Sans', Arial, sans-serif;
+    }
+    .p1 p:hover { color: #7494ec; }
+    .home-icon {
+      height: 18px;
+      margin-top: 0;
+      padding-right: 6px;
+    }
+
+    /* CATEGORY dropdown */
+    .category-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .category-toggle {
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+      padding: 0 12px;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      color: #333;
+      transition: color 0.2s;
+      font-family: 'DM Sans', Arial, sans-serif;
+    }
+    .category-toggle:hover { color: #7494ec; }
+    .category-arrow { font-size: 10px; transition: transform 0.25s; display: inline-block; }
+    .category-wrapper.open .category-arrow { transform: rotate(180deg); }
+
+    .category-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      background: #fff;
+      border: 1px solid rgb(228, 228, 228);
+      border-radius: 8px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.10);
+      min-width: 210px;
+      z-index: 200;
+      padding: 6px 0;
+      animation: fadeDown 0.18s ease;
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .category-wrapper.open .category-dropdown { display: block; }
+    .category-dropdown a {
+      display: block;
+      padding: 9px 16px;
+      font-size: 14px;
+      color: #333;
+      text-decoration: none;
+      font-family: 'DM Sans', Roboto, Arial, sans-serif;
+      transition: background 0.15s, color 0.15s;
+    }
+    .category-dropdown a:hover { background: #f0f4ff; color: #7494ec; }
+
+    /* Sign In button (right side of row 2) */
+    .nav-signin-wrap {
+      flex-shrink: 0;
+      padding-left: 16px;
+    }
+    .signin-button {
+      display: inline-block;
+      padding: 7px 20px;
+      background: #7494ec;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      color: #fff;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.2s;
+      font-family: 'DM Sans', Arial, sans-serif;
+    }
+    .signin-button:hover { background: #6884d3; }
+
+    /* ===================================
+       TABLET  481px - 768px
+    =================================== */
+    /* -- Overlay behind mobile drawer -- */
+    .nav-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.35); z-index: 98;
+    }
+    .nav-overlay.show { display: block; }
+
+    /* -- TABLET  641px - 900px -- */
+    @media (max-width: 900px) {
+      .about, .p1 p, .category-toggle { font-size: 12px; }
+      .about { padding: 0 8px; }
+      .category-toggle { padding: 0 8px; }
+    }
+
+    /* -- MEDIUM  481px - 640px -- */
+    @media (max-width: 640px) {
+      .middle-section { margin-left: 10px; margin-right: 10px; }
+      .search-button  { width: 72px; font-size: 13px; }
+      .second-header  { padding: 0 12px; }
+      .hide-sm { display: none !important; }
+    }
+
+    /* -- MOBILE  <= 480px -- */
+    @media (max-width: 480px) {
+      .middle-section { display: none; }
+      .right-section  { display: none; }
+      .hamburger { display: flex; margin-left: auto; }
+
+      /* mobile search row */
+      .mobile-search {
+        display: flex; position: fixed;
+        top: 55px; left: 0; right: 0;
+        background: #fff; border-bottom: 1px solid rgb(228,228,228);
+        align-items: center; padding: 6px 12px; gap: 8px; z-index: 99;
+      }
+      .mobile-search input {
+        flex: 1; height: 34px; padding-left: 10px; font-size: 14px;
+        border: 1px solid rgb(192,192,192); border-radius: 20px; outline: none;
+      }
+      .mobile-search button {
+        flex-shrink: 0; width: 70px; height: 34px; padding: 0; font-size: 13px;
+        background: #7494ec; border-radius: 20px; border: none;
+        color: #fff; font-weight: 500; cursor: pointer;
+      }
+
+      /* row 2 = slide-in side drawer */
+      .second-header {
+        top: 0; bottom: 0; left: -280px; right: auto;
+        width: 280px; height: 100vh; max-height: 100vh;
+        overflow-y: auto; flex-direction: column;
+        align-items: flex-start; justify-content: flex-start;
+        padding: 60px 0 24px; border-bottom: none;
+        border-right: 1px solid #e5e7eb;
+        box-shadow: 4px 0 20px rgba(0,0,0,0.12);
+        transition: left 0.28s cubic-bezier(0.4,0,0.2,1);
+        z-index: 999;
+      }
+      .second-header.open { left: 0; }
+
+      .pages {
+        flex-direction: column; align-items: flex-start;
+        width: 100%; overflow: visible;
+      }
+      .about {
+        display: block; width: 100%;
+        padding: 13px 22px; font-size: 14px;
+        border-bottom: 1px solid #f3f4f6; color: #1f2937;
+      }
+      .about:hover { background: #f0f4ff; color: #2563eb; }
+      .p1 { width: 100%; padding: 13px 22px; border-bottom: 1px solid #f3f4f6; }
+      .p1 p { font-size: 14px; }
+
+      .category-wrapper { flex-direction: column; align-items: flex-start; width: 100%; }
+      .category-toggle {
+        padding: 13px 22px; font-size: 14px; width: 100%;
+        border-bottom: 1px solid #f3f4f6;
+      }
+      .category-dropdown {
+        position: static; box-shadow: none; border: none; border-radius: 0;
+        padding: 0 0 0 16px; border-left: 3px solid #7494ec;
+        margin: 0; animation: none; width: 100%;
+      }
+      .category-dropdown a { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #f5f5f5; }
+
+      .nav-signin-wrap { width: 100%; padding: 16px 22px 0; }
+      .signin-button { width: 100%; padding: 12px; font-size: 14px; text-align: center; border-radius: 10px; }
+      .hide-sm { display: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div>
+
+    <!-- -- ROW 1: top bar -- -->
+    <div class="header">
+      <div class="left-section">
+        <img class="logo" src="assets/Copilot_20260506_175746.png" alt="ShopSwift Logo">
+      </div>
+
+      <div class="middle-section">
+        <input class="search-bar" type="text" placeholder="Search products, shops...">
+        <button type="button" class="search-button">Search</button>
+      </div>
+
+      <div class="right-section">
+        <span class="icon-wrap">
+          <img class="notifications-icon" src="assets/notifications.svg" alt="Notifications">
+          <span class="hdr-badge" id="notif-count"></span>
+        </span>
+        <span class="icon-wrap" onclick="window.location.href='cart.html'" style="cursor:pointer;">
+          <i class="ti ti-shopping-cart" style="font-size:24px;color:#555;"></i>
+          <span class="hdr-badge" id="cart-count"></span>
+        </span>
+      </div>
+
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <!-- -- mobile search (visible <=480px, below row 1) -- -->
+    <div class="mobile-search">
+      <input type="text" placeholder="Search...">
+      <button type="button">Search</button>
+    </div>
+
+    <!-- -- ROW 2: nav bar -- -->
+    <div class="second-header" id="secondHeader">
+      <div class="pages">
+
+        <!-- HOME -->
+        <div class="p1">
+          <img class="home-icon" src="assets/home.svg" alt="Home">
+          <p onclick="window.location.href='home.html'">HOME</p>
+        </div>
+
+        <!-- BROWSE SHOPS -->
+        <p class="about" onclick="window.location.href='search and browse.html'">BROWSE SHOPS</p>
+
+        <!-- CATEGORY dropdown -->
+        <div class="category-wrapper" id="categoryWrapper">
+          <p class="category-toggle" id="categoryToggle">
+            CATEGORY <span class="category-arrow">&#9660;</span>
+          </p>
+          <div class="category-dropdown" id="categoryDropdown">
+            <a href="search and browse.html?cat=food"> Food &amp; Drinks</a>
+            <a href="search and browse.html?cat=fashion">Fashion &amp; Clothing</a>
+            <a href="search and browse.html?cat=electronics"> Electronics</a>
+            <a href="search and browse.html?cat=crafts"> Crafts &amp; Art</a>
+            <a href="search and browse.html?cat=services">Services</a>
+            <a href="search and browse.html?cat=agriculture"> Agriculture</a>
+            <a href="search and browse.html?cat=beauty"> Beauty &amp; Health</a>
+            <a href="search and browse.html?cat=home">Home &amp; Garden</a>
+          </div>
+        </div>
+
+        <!-- CART -->
+        <p class="about" onclick="window.location.href='cart.html'">CART</p>
+
+        <!-- CHECKOUT -->
+        <p class="about" onclick="window.location.href='checkout.html'">CHECKOUT</p>
+
+        <!-- TRACK ORDER -->
+        <p class="about" onclick="window.location.href='order-tracking.html'">TRACK ORDER</p>
+
+        <!-- SELL ON SHOPSWIFT -->
+        <p class="about" id="sell-link" onclick="handleSellClick()">SELL ON SHOPSWIFT</p>
+
+        <!-- MY PROFILE -->
+        <p class="about" onclick="window.location.href='profile.html'">MY PROFILE</p>
+
+      </div>
+
+      <!-- Sign In / User (right side) -->
+      <div class="nav-signin-wrap" id="nav-auth-wrap">
+        <button onclick="window.location.href='project.html'" class="signin-button" id="nav-signin-btn">Sign in</button>
+      </div>
+    </div>
+
+  </div><!-- /wrapper -->
+
+  <script>
+    /* -- Hamburger toggles row-2 drawer on mobile -- */
+    const hamburger    = document.getElementById('hamburger');
+    const secondHeader = document.getElementById('secondHeader');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      secondHeader.classList.toggle('open');
+    });
+
+    /* -- Category dropdown -- */
+    const categoryWrapper = document.getElementById('categoryWrapper');
+    const categoryToggle  = document.getElementById('categoryToggle');
+
+    categoryToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      categoryWrapper.classList.toggle('open');
+    });
+
+    document.addEventListener('click', () => {
+      categoryWrapper.classList.remove('open');
+    });
+    categoryWrapper.addEventListener('click', (e) => e.stopPropagation());
+
+    /* -- SELL link: sellers -> dashboard, everyone else -> register -- */
+    function handleSellClick() {
+      try {
+        const user = JSON.parse(localStorage.getItem('cammarket_user') || 'null');
+        if (user && user.role === 'seller') {
+          window.location.href = 'seller-dashboard.html';
+        } else {
+          window.location.href = 'register.html';
+        }
+      } catch {
+        window.location.href = 'register.html';
+      }
+    }
+
+    /* -- Auth-aware nav button -- */
+    (function updateAuthNav() {
+      try {
+        const user = JSON.parse(localStorage.getItem('cammarket_user') || 'null');
+        const wrap = document.getElementById('nav-auth-wrap');
+        if (user && user.name) {
+          const initials = user.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+          wrap.innerHTML = `
+            <button onclick="window.location.href='profile.html'" class="signin-button"
+              style="display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;">
+              <span style="display:inline-flex;align-items:center;justify-content:center;
+                width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.3);
+                font-size:11px;font-weight:700;">${initials}</span>
+              <span style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${user.name.split(' ')[0]}</span>
+            </button>`;
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
+
