@@ -318,13 +318,12 @@ CREATE POLICY "profiles_read"   ON profiles FOR SELECT USING (TRUE);
 CREATE POLICY "profiles_insert" ON profiles FOR INSERT WITH CHECK (auth.uid() = id);
 CREATE POLICY "profiles_update" ON profiles FOR UPDATE USING (auth.uid() = id);
 
--- SHOPS: public can see verified; owner sees their own even if unverified
+-- SHOPS: all shops publicly readable; verified is a display badge only
 DROP POLICY IF EXISTS "shops_read"   ON shops;
 DROP POLICY IF EXISTS "shops_insert" ON shops;
 DROP POLICY IF EXISTS "shops_update" ON shops;
 DROP POLICY IF EXISTS "shops_delete" ON shops;
-CREATE POLICY "shops_read"   ON shops FOR SELECT
-  USING (verified = TRUE OR owner_id = auth.uid());
+CREATE POLICY "shops_read"   ON shops FOR SELECT USING (TRUE);
 CREATE POLICY "shops_insert" ON shops FOR INSERT
   WITH CHECK (
     auth.uid() = owner_id AND
