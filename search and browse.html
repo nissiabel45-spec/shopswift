@@ -247,7 +247,7 @@ function renderShops(list) {
     return;
   }
   grid.innerHTML = list.map((s, i) => `
-    <a class="shop-card" href="#" style="animation-delay:${i * 0.06}s" onclick="openShop(event,${s.id})">
+    <a class="shop-card" href="shop.html?id=${s.id}" style="animation-delay:${i * 0.06}s">
       ${s.featured ? '<div class="featured-banner">&#9733; Featured shop</div>' : ''}
       <div class="shop-cover" style="background:${coverBg(s.cat)}">
         <div class="cover-pattern"></div>
