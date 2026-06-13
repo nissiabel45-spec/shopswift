@@ -44,6 +44,28 @@
     <button class="shop-tab" onclick="showShopPanel('about', this)">About</button>
   </div>
 
+  <!-- CHAT DRAWER -->
+  <div id="chat-overlay" onclick="if(event.target===this)closeChat()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:2000;">
+    <div style="position:fixed;right:0;top:0;bottom:0;width:360px;max-width:100vw;background:#fff;display:flex;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,0.18);">
+      <!-- Drawer header -->
+      <div style="padding:16px 18px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:12px;background:#f9fafb;">
+        <div id="cd-avatar" style="width:42px;height:42px;border-radius:10px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;"></div>
+        <div>
+          <div id="cd-name" style="font-weight:700;font-size:15px;color:#1c1c1c;"></div>
+          <div style="font-size:12px;color:#6b7280;">Shop owner</div>
+        </div>
+        <button onclick="closeChat()" style="margin-left:auto;background:none;border:none;font-size:22px;line-height:1;cursor:pointer;color:#6b7280;padding:4px;">×</button>
+      </div>
+      <!-- Messages -->
+      <div id="cd-msgs" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f9fafb;"></div>
+      <!-- Input -->
+      <div style="padding:12px 14px;border-top:1px solid #e5e7eb;display:flex;gap:8px;background:#fff;">
+        <input id="cd-input" type="text" placeholder="Type a message…" style="flex:1;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px;outline:none;font-family:inherit;" onkeydown="if(event.key==='Enter')sendChatMsg()">
+        <button onclick="sendChatMsg()" style="padding:10px 18px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:14px;">Send</button>
+      </div>
+    </div>
+  </div>
+
   <!-- SHOP CONTENT -->
   <div class="shop-content">
 
@@ -186,7 +208,10 @@
             <div class="product-price">FCFA ${p.price.toLocaleString()}</div>
             <div class="product-stock">${p.stock > 10 ? 'In stock' : p.stock > 0 ? `Only ${p.stock} left` : 'Out of stock'}</div>
           </div>
-          <button class="product-add-btn" onclick="handleAddToCart(event,'${p.id}',this)">Add to Cart</button>
+          <div style="display:flex;gap:6px;padding:0 12px 12px;">
+            <button class="product-add-btn" style="flex:1;position:static;border-radius:8px;margin:0;" onclick="handleAddToCart(event,'${p.id}',this)">Add to Cart</button>
+            <button style="flex:1;padding:9px 6px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;" onclick="buyNowShop(event,'${p.id}',this)">Buy Now</button>
+          </div>
         </a>
       `).join('');
     }
@@ -220,7 +245,10 @@
                 <div class="product-title">${p.name}</div>
                 <div class="product-price">FCFA ${p.price.toLocaleString()}</div>
               </div>
-              <button class="product-add-btn" onclick="handleAddToCart(event,'${p.id}',this)">Add to Cart</button>
+              <div style="display:flex;gap:6px;padding:0 12px 12px;">
+                <button class="product-add-btn" style="flex:1;position:static;border-radius:8px;margin:0;" onclick="handleAddToCart(event,'${p.id}',this)">Add to Cart</button>
+                <button style="flex:1;padding:9px 6px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;" onclick="buyNowShop(event,'${p.id}',this)">Buy Now</button>
+              </div>
             </a>
           `).join('')}</div>
         </div>
@@ -366,18 +394,95 @@
       btn.style.color = followed ? '#2563eb' : '';
     }
 
-    function openChat() {
+    // ── CHAT DRAWER ───────────────────────────────────────────────────
+    async function openChat() {
       if (!Auth.isLoggedIn()) {
         window.location.href = `project.html?redirect=${encodeURIComponent(window.location.href)}`;
         return;
       }
-      if (shop) window.location.href = `seller-dashboard.html?shop=${shop.id}&chat=1`;
+      const u = Auth.getUser();
+      if (u?.role === 'seller') {
+        alert('Only buyers can message sellers.');
+        return;
+      }
+      const overlay = document.getElementById('chat-overlay');
+      document.getElementById('cd-avatar').textContent = shop.emoji || '🏪';
+      document.getElementById('cd-name').textContent   = shop.name;
+      overlay.style.display = 'block';
+      await loadChatHistory();
     }
 
+    function closeChat() {
+      document.getElementById('chat-overlay').style.display = 'none';
+    }
+
+    async function loadChatHistory() {
+      const msgsEl = document.getElementById('cd-msgs');
+      msgsEl.innerHTML = '<div style="text-align:center;color:#9ca3af;font-size:13px;padding:20px;">Loading…</div>';
+      try {
+        const msgs = await MessagesAPI.conversation(shop.id, shop.owner_id);
+        const myId = Auth.getUser()?.id;
+        if (!msgs.length) {
+          msgsEl.innerHTML = '<div style="text-align:center;color:#9ca3af;font-size:13px;padding:24px 16px;">No messages yet.<br>Say hello to start the conversation!</div>';
+          return;
+        }
+        msgsEl.innerHTML = msgs.map(m => {
+          const mine = m.sender_id === myId;
+          return `<div style="display:flex;justify-content:${mine ? 'flex-end' : 'flex-start'};">
+            <div style="max-width:78%;padding:9px 13px;border-radius:${mine ? '14px 14px 4px 14px' : '14px 14px 14px 4px'};background:${mine ? '#2563eb' : '#fff'};color:${mine ? '#fff' : '#1c1c1c'};font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,0.08);">${m.text}</div>
+          </div>`;
+        }).join('');
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+      } catch(e) {
+        msgsEl.innerHTML = '<div style="text-align:center;color:#ef4444;font-size:13px;padding:20px;">Could not load messages.</div>';
+      }
+    }
+
+    async function sendChatMsg() {
+      const input  = document.getElementById('cd-input');
+      const text   = input.value.trim();
+      if (!text || !shop) return;
+      input.value  = '';
+      const msgsEl = document.getElementById('cd-msgs');
+      // Optimistic render
+      const div = document.createElement('div');
+      div.style.cssText = 'display:flex;justify-content:flex-end;';
+      div.innerHTML = `<div style="max-width:78%;padding:9px 13px;border-radius:14px 14px 4px 14px;background:#2563eb;color:#fff;font-size:14px;">${text}</div>`;
+      if (msgsEl.querySelector('div[style*="text-align:center"]')) msgsEl.innerHTML = '';
+      msgsEl.appendChild(div);
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+      try {
+        await MessagesAPI.send({ shop_id: shop.id, receiver_id: shop.owner_id, text });
+      } catch(e) {
+        div.remove();
+        input.value = text;
+        alert('Could not send: ' + e.message);
+      }
+    }
+
+    // ── CART / ORDER ─────────────────────────────────────────────────
     function handleAddToCart(e, productId, btn) {
       e.preventDefault();
       e.stopPropagation();
       addToCartAndNotify(productId, 1, btn);
+    }
+
+    async function buyNowShop(e, productId, btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!Auth.isLoggedIn()) {
+        window.location.href = `project.html?redirect=${encodeURIComponent(window.location.href)}`;
+        return;
+      }
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Adding…';
+      try {
+        await CartAPI.add(productId, 1);
+        window.location.href = 'checkout.html';
+      } catch(err) {
+        btn.disabled = false; btn.textContent = orig;
+        alert(err.message || 'Could not add to cart.');
+      }
     }
 
     init();
