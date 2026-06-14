@@ -2185,7 +2185,7 @@ body.auth-page {
 /* ============================================
    SHOP PAGE â€” shop.html
    ============================================ */
-body.shop-page { background: #f9f8f6; padding-top: 110px; }
+body.shop-page { background: #f9f8f6; padding-top: 101px; }
 
 .shop-hero {
   position: relative;
@@ -2233,6 +2233,7 @@ body.shop-page { background: #f9f8f6; padding-top: 110px; }
   font-size: 44px;
   margin-top: -45px;
   flex-shrink: 0;
+  overflow: hidden;
 }
 .shop-profile-info { flex: 1; padding-top: 12px; }
 .shop-profile-name {

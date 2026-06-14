@@ -296,63 +296,6 @@
       padding-right: 6px;
     }
 
-    /* CATEGORY dropdown */
-    .category-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
-    }
-    .category-toggle {
-      cursor: pointer;
-      user-select: none;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin: 0;
-      padding: 0 12px;
-      white-space: nowrap;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.4px;
-      color: #333;
-      transition: color 0.2s;
-      font-family: 'DM Sans', Arial, sans-serif;
-    }
-    .category-toggle:hover { color: #7494ec; }
-    .category-arrow { font-size: 10px; transition: transform 0.25s; display: inline-block; }
-    .category-wrapper.open .category-arrow { transform: rotate(180deg); }
-
-    .category-dropdown {
-      display: none;
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 0;
-      background: #fff;
-      border: 1px solid rgb(228, 228, 228);
-      border-radius: 8px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.10);
-      min-width: 210px;
-      z-index: 200;
-      padding: 6px 0;
-      animation: fadeDown 0.18s ease;
-    }
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .category-wrapper.open .category-dropdown { display: block; }
-    .category-dropdown a {
-      display: block;
-      padding: 9px 16px;
-      font-size: 14px;
-      color: #333;
-      text-decoration: none;
-      font-family: 'DM Sans', Roboto, Arial, sans-serif;
-      transition: background 0.15s, color 0.15s;
-    }
-    .category-dropdown a:hover { background: #f0f4ff; color: #7494ec; }
-
     /* Sign In button (right side of row 2) */
     .nav-signin-wrap {
       flex-shrink: 0;
@@ -386,9 +329,8 @@
 
     /* -- TABLET  641px - 900px -- */
     @media (max-width: 900px) {
-      .about, .p1 p, .category-toggle { font-size: 12px; }
+      .about, .p1 p { font-size: 12px; }
       .about { padding: 0 8px; }
-      .category-toggle { padding: 0 8px; }
     }
 
     /* -- MEDIUM  481px - 640px -- */
@@ -448,18 +390,6 @@
       .about:hover { background: #f0f4ff; color: #2563eb; }
       .p1 { width: 100%; padding: 13px 22px; border-bottom: 1px solid #f3f4f6; }
       .p1 p { font-size: 14px; }
-
-      .category-wrapper { flex-direction: column; align-items: flex-start; width: 100%; }
-      .category-toggle {
-        padding: 13px 22px; font-size: 14px; width: 100%;
-        border-bottom: 1px solid #f3f4f6;
-      }
-      .category-dropdown {
-        position: static; box-shadow: none; border: none; border-radius: 0;
-        padding: 0 0 0 16px; border-left: 3px solid #7494ec;
-        margin: 0; animation: none; width: 100%;
-      }
-      .category-dropdown a { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #f5f5f5; }
 
       .nav-signin-wrap { width: 100%; padding: 16px 22px 0; }
       .signin-button { width: 100%; padding: 12px; font-size: 14px; text-align: center; border-radius: 10px; }
@@ -522,30 +452,13 @@
       <div class="pages">
 
         <!-- HOME -->
-        <div class="p1">
+        <div class="p1" onclick="window.location.href='home.html'" style="cursor:pointer;">
           <img class="home-icon" src="assets/home.svg" alt="Home">
-          <p onclick="window.location.href='home.html'">HOME</p>
+          <p>HOME</p>
         </div>
 
         <!-- BROWSE SHOPS -->
         <p class="about" onclick="window.location.href='search and browse.html'">BROWSE SHOPS</p>
-
-        <!-- CATEGORY dropdown -->
-        <div class="category-wrapper" id="categoryWrapper">
-          <p class="category-toggle" id="categoryToggle">
-            CATEGORY <span class="category-arrow">&#9660;</span>
-          </p>
-          <div class="category-dropdown" id="categoryDropdown">
-            <a href="search and browse.html?cat=food"> Food &amp; Drinks</a>
-            <a href="search and browse.html?cat=fashion">Fashion &amp; Clothing</a>
-            <a href="search and browse.html?cat=electronics"> Electronics</a>
-            <a href="search and browse.html?cat=crafts"> Crafts &amp; Art</a>
-            <a href="search and browse.html?cat=services">Services</a>
-            <a href="search and browse.html?cat=agriculture"> Agriculture</a>
-            <a href="search and browse.html?cat=beauty"> Beauty &amp; Health</a>
-            <a href="search and browse.html?cat=home">Home &amp; Garden</a>
-          </div>
-        </div>
 
         <!-- CART -->
         <p class="about" onclick="window.location.href='cart.html'">CART</p>
@@ -594,20 +507,6 @@
       hamburger.classList.toggle('open');
       secondHeader.classList.toggle('open');
     });
-
-    /* -- Category dropdown -- */
-    const categoryWrapper = document.getElementById('categoryWrapper');
-    const categoryToggle  = document.getElementById('categoryToggle');
-
-    categoryToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      categoryWrapper.classList.toggle('open');
-    });
-
-    document.addEventListener('click', () => {
-      categoryWrapper.classList.remove('open');
-    });
-    categoryWrapper.addEventListener('click', (e) => e.stopPropagation());
 
     /* -- SELL link: sellers -> dashboard, everyone else -> register -- */
     function handleSellClick() {

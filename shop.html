@@ -146,7 +146,9 @@
           ? `url('${shop.logo_url}') center/cover no-repeat`
           : (coverBg[shop.cat] || 'linear-gradient(135deg,#2563eb,#1d4ed8)');
 
-      document.getElementById('shop-avatar').innerHTML = shop.emoji || '<i class="ti ti-building-store" style="font-size:1.8rem;color:#6b7280;"></i>';
+      document.getElementById('shop-avatar').innerHTML = shop.logo_url
+        ? `<img src="${shop.logo_url}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="${shop.name}">`
+        : (shop.emoji || '<i class="ti ti-building-store" style="font-size:1.8rem;color:#6b7280;"></i>');
 
       document.getElementById('shop-name').innerHTML =
         shop.name +
