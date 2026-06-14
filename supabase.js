@@ -392,14 +392,25 @@ const MessagesAPI = {
     return data || [];
   },
 
-  async send({ shop_id, receiver_id, text }) {
+  async send({ shop_id, receiver_id, text = '', image_url = null }) {
     const user = Auth.getUser();
     if (!user) throw new Error('Not authenticated');
+    const payload = { shop_id, sender_id: user.id, receiver_id, text };
+    if (image_url) payload.image_url = image_url;
     const { data, error } = await sb.from('messages')
-      .insert({ shop_id, sender_id: user.id, receiver_id, text })
+      .insert(payload)
       .select().single();
     if (error) throw new Error(error.message);
     return data;
+  },
+
+  async uploadImage(file) {
+    const ext  = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { error } = await sb.storage.from('chat-images').upload(path, file, { upsert: false });
+    if (error) throw new Error(error.message);
+    const { data } = sb.storage.from('chat-images').getPublicUrl(path);
+    return data.publicUrl;
   },
 
   async unreadCount(shopId) {

@@ -293,8 +293,12 @@
             <div class="dash-chat-messages" id="chat-messages">
               <div style="text-align:center;color:#9ca3af;font-size:14px;padding:3rem;">Select a conversation to start chatting.</div>
             </div>
-            <div class="dash-chat-input-bar">
-              <input class="dash-chat-input" type="text" placeholder="Type a message..." id="chat-input" onkeydown="if(event.key==='Enter')sendMessage()">
+            <div class="dash-chat-input-bar" style="background:#f0f2f5;gap:8px;padding:10px 12px;">
+              <label style="cursor:pointer;flex-shrink:0;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;color:#6b7280;box-shadow:0 1px 3px rgba(0,0,0,0.1);" title="Send image">
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                <input type="file" id="dash-image-input" accept="image/*" style="display:none;" onchange="sendDashChatImage(this)">
+              </label>
+              <input class="dash-chat-input" type="text" placeholder="Type a message..." id="chat-input" onkeydown="if(event.key==='Enter')sendMessage()" style="border-radius:22px;border:none;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
               <button class="dash-chat-send-btn" onclick="sendMessage()">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
               </button>
@@ -965,7 +969,8 @@
             text:       m.text || '',
             mine:       m.sender_id === myId,
             time:       formatMsgTime(m.created_at),
-            created_at: m.created_at
+            created_at: m.created_at,
+            image_url:  m.image_url || null
           }));
         } catch(e) { conv.messages = []; }
       }
@@ -989,8 +994,13 @@
       return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
     }
 
+    function dashImgHtml(url) {
+      const safe = escHtml(url);
+      return `<img src="${safe}" style="max-width:220px;width:100%;border-radius:8px;display:block;cursor:pointer;" loading="lazy" onclick="window.open('${safe}','_blank')">`;
+    }
+
     function renderMessages(msgs) {
-      const el   = document.getElementById('chat-messages');
+      const el = document.getElementById('chat-messages');
       el.style.background = '#ece5dd';
       if (!msgs.length) {
         el.innerHTML = '<div style="text-align:center;color:#6b7280;font-size:14px;padding:3rem;">No messages yet in this conversation.</div>';
@@ -1004,13 +1014,17 @@
           html += `<div style="text-align:center;margin:10px 0;"><span style="background:rgba(225,245,254,0.92);color:#546e7a;font-size:12px;padding:4px 14px;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,0.1);">${dateStr}</span></div>`;
           lastDate = dateStr;
         }
-        const safeText = escHtml(m.text);
+        const hasImg  = !!m.image_url;
+        const imgHtml = hasImg ? dashImgHtml(m.image_url) : '';
+        const txtHtml = m.text ? `<div style="font-size:14px;color:#111;word-break:break-word;line-height:1.45;${hasImg ? 'padding:4px 6px 0;' : ''}">${escHtml(m.text)}</div>` : '';
+        const pad     = hasImg ? '5px 5px 4px' : '8px 12px 5px';
+        const tPad    = hasImg ? 'padding:0 6px;' : '';
         if (m.mine) {
           html += `
             <div style="display:flex;justify-content:flex-end;margin-bottom:3px;">
-              <div style="max-width:75%;background:#dcf8c6;border-radius:12px 2px 12px 12px;padding:8px 12px 5px;box-shadow:0 1px 2px rgba(0,0,0,0.12);">
-                <div style="font-size:14px;color:#111;word-break:break-word;line-height:1.45;">${safeText}</div>
-                <div style="font-size:11px;color:#6b7280;text-align:right;margin-top:4px;">${m.time}&nbsp;<span style="color:#53d769;">&#10003;&#10003;</span></div>
+              <div style="max-width:75%;background:#dcf8c6;border-radius:12px 2px 12px 12px;padding:${pad};box-shadow:0 1px 2px rgba(0,0,0,0.12);">
+                ${imgHtml}${txtHtml}
+                <div style="${tPad}font-size:11px;color:#6b7280;text-align:right;margin-top:4px;">${m.time}&nbsp;<span style="color:#53d769;">&#10003;&#10003;</span></div>
               </div>
             </div>`;
         } else {
@@ -1019,16 +1033,49 @@
           html += `
             <div style="display:flex;align-items:flex-end;gap:7px;margin-bottom:3px;">
               <div style="width:30px;height:30px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">${ini}</div>
-              <div style="max-width:75%;background:#fff;border-radius:2px 12px 12px 12px;padding:8px 12px 5px;box-shadow:0 1px 2px rgba(0,0,0,0.12);">
-                <div style="font-size:11px;color:#2563eb;font-weight:600;margin-bottom:3px;">${escHtml(name)}</div>
-                <div style="font-size:14px;color:#111;word-break:break-word;line-height:1.45;">${safeText}</div>
-                <div style="font-size:11px;color:#9ca3af;text-align:right;margin-top:4px;">${m.time}</div>
+              <div style="max-width:75%;background:#fff;border-radius:2px 12px 12px 12px;padding:${pad};box-shadow:0 1px 2px rgba(0,0,0,0.12);">
+                <div style="font-size:11px;color:#2563eb;font-weight:600;margin-bottom:3px;${hasImg ? 'padding:0 6px;' : ''}">${escHtml(name)}</div>
+                ${imgHtml}${txtHtml}
+                <div style="${tPad}font-size:11px;color:#9ca3af;text-align:right;margin-top:4px;">${m.time}</div>
               </div>
             </div>`;
         }
       });
       el.innerHTML = html;
       el.scrollTop = el.scrollHeight;
+    }
+
+    async function sendDashChatImage(input) {
+      const file = input.files[0];
+      input.value = '';
+      if (!file || activeConvId === null || !activeShop) return;
+      if (file.size > 10 * 1024 * 1024) { alert('Image too large. Max 10 MB.'); return; }
+      const conv = conversations.find(c => String(c.id) === String(activeConvId));
+      if (!conv) return;
+      const el  = document.getElementById('chat-messages');
+      const now = new Date().toISOString();
+      /* Placeholder bubble */
+      const placeholder = { text: 'Uploading image…', mine: true, time: formatMsgTime(now), created_at: now, image_url: null };
+      conv.messages.push(placeholder);
+      renderMessages(conv.messages);
+      try {
+        const compressed = await compressImage(file, 1024, 1024, 0.82);
+        const blob       = dataURLtoBlob(compressed);
+        const uploadFile = new File([blob], file.name || 'image.jpg', { type: blob.type });
+        const imageUrl   = await MessagesAPI.uploadImage(uploadFile);
+        /* Replace placeholder with real image */
+        const idx = conv.messages.indexOf(placeholder);
+        if (idx !== -1) conv.messages[idx] = { text: '', mine: true, time: formatMsgTime(now), created_at: now, image_url: imageUrl };
+        conv.preview = '📷 Image';
+        renderMessages(conv.messages);
+        buildChatThreads();
+        await MessagesAPI.send({ shop_id: activeShop.id, receiver_id: conv.otherUserId, image_url: imageUrl });
+      } catch(e) {
+        const idx = conv.messages.indexOf(placeholder);
+        if (idx !== -1) conv.messages.splice(idx, 1);
+        renderMessages(conv.messages);
+        alert('Could not send image: ' + e.message);
+      }
     }
 
     async function sendMessage() {
