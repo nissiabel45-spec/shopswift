@@ -184,6 +184,7 @@
         <div class="dash-order-status-tabs">
           <button class="dash-ostab active" onclick="filterOrders('all', this)">All</button>
           <button class="dash-ostab" onclick="filterOrders('pending', this)">Pending</button>
+          <button class="dash-ostab" onclick="filterOrders('confirmed', this)">Confirmed</button>
           <button class="dash-ostab" onclick="filterOrders('shipped', this)">Shipped</button>
           <button class="dash-ostab" onclick="filterOrders('delivered', this)">Delivered</button>
           <button class="dash-ostab" onclick="filterOrders('cancelled', this)">Cancelled</button>
@@ -530,20 +531,23 @@
         amount:         Number(o.total || o.total_amount || o.amount || 0),
         status:         o.status || 'pending',
         buyer_confirmed: o.buyer_confirmed || false,
+        buyer_id:       o.buyer_id || o.customer_id || o.user_id || null,
         date,
         _raw:           raw
       };
     }
 
     function normalizeThread(t) {
-      const name = t.other_user_name || t.buyer_name || t.sender_name || t.name || 'Customer';
+      /* RPC returns customer_id / customer_name / last_at */
+      const name   = t.customer_name || t.other_user_name || t.buyer_name || t.sender_name || t.name || 'Customer';
+      const userId = t.customer_id   || t.other_user_id   || t.user_id    || t.id;
       return {
-        id:          t.other_user_id || t.user_id || t.id,
-        otherUserId: t.other_user_id || t.user_id || t.id,
+        id:          userId,
+        otherUserId: userId,
         name,
         initial:     name.charAt(0).toUpperCase(),
         preview:     t.last_message || t.preview || '',
-        time:        formatRelTime(t.updated_at || t.created_at),
+        time:        formatRelTime(t.last_at || t.updated_at || t.created_at),
         unread:      Number(t.unread_count || t.unread || 0),
         messages:    []
       };
@@ -624,7 +628,7 @@
         el.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:2rem;font-size:14px;">No orders yet.</div>';
         return;
       }
-      const sc = { pending:'dash-status-pending', shipped:'dash-status-shipped', delivered:'dash-status-done', cancelled:'dash-status-cancelled' };
+      const sc = { pending:'dash-status-pending', confirmed:'dash-status-shipped', shipped:'dash-status-shipped', delivered:'dash-status-done', cancelled:'dash-status-cancelled' };
       el.innerHTML = orders.slice(0, 5).map(o => `
         <div class="dash-order-row">
           <div class="dash-order-avatar">${o.avatar}</div>
@@ -670,11 +674,13 @@
         el.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#9ca3af;padding:2rem;">No orders found.</td></tr>';
         return;
       }
-      const sc = { pending:'dash-status-pending', shipped:'dash-status-shipped', delivered:'dash-status-done', cancelled:'dash-status-cancelled' };
+      const sc = { pending:'dash-status-pending', confirmed:'dash-status-shipped', shipped:'dash-status-shipped', delivered:'dash-status-done', cancelled:'dash-status-cancelled' };
       el.innerHTML = list.map(o => {
         const awaitingBuyer = o.status === 'delivered' && !o.buyer_confirmed;
         const pillClass = awaitingBuyer ? 'dash-status-pending' : (sc[o.status] || '');
-        const pillLabel = awaitingBuyer ? 'Awaiting Buyer' : o.status;
+        const pillLabel = awaitingBuyer ? 'Awaiting Buyer'
+                        : o.status === 'confirmed' ? 'Confirmed'
+                        : o.status.charAt(0).toUpperCase() + o.status.slice(1);
         return `
         <tr>
           <td style="font-size:12px;">${o.id.slice(0,8)}…</td>
@@ -686,8 +692,9 @@
           <td><span class="dash-status-pill ${pillClass}" title="${awaitingBuyer ? 'Waiting for buyer to confirm receipt' : ''}">${pillLabel}</span></td>
           <td>
             <div class="dash-row-actions">
-              ${o.status === 'pending'  ? `<button class="dash-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="updateOrderStatus('${o.id}','shipped')">Ship</button>` : ''}
-              ${o.status === 'shipped'  ? `<button class="dash-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="updateOrderStatus('${o.id}','delivered')">Mark Delivered</button>` : ''}
+              ${o.status === 'pending'    ? `<button class="dash-btn-primary" style="padding:4px 10px;font-size:12px;" onclick="updateOrderStatus('${o.id}','confirmed')">Confirm</button>` : ''}
+              ${o.status === 'confirmed'  ? `<button class="dash-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="updateOrderStatus('${o.id}','shipped')">Ship</button>` : ''}
+              ${o.status === 'shipped'    ? `<button class="dash-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="updateOrderStatus('${o.id}','delivered')">Mark Delivered</button>` : ''}
               ${o.status !== 'cancelled' && o.status !== 'delivered' ? `<button class="dash-btn-outline" style="padding:4px 10px;font-size:12px;color:#c0392b;border-color:#c0392b;" onclick="updateOrderStatus('${o.id}','cancelled')">Cancel</button>` : ''}
             </div>
           </td>
@@ -715,9 +722,26 @@
     function searchOrders(q) { orderQuery = q.toLowerCase(); applyOrderFilters(); }
 
     async function updateOrderStatus(id, newStatus) {
-      try { await OrdersAPI.updateStatus(id, newStatus); } catch(e) { console.warn('Status update failed:', e); }
+      try { await OrdersAPI.updateStatus(id, newStatus); } catch(e) { console.warn('Status update failed:', e); return; }
       const o = orders.find(o => o.id === id);
-      if (o) o.status = newStatus;
+      if (o) {
+        o.status = newStatus;
+        /* Send a message notification to the buyer */
+        if (o.buyer_id && activeShop) {
+          const shortId = id.slice(0, 8).toUpperCase();
+          const msgMap = {
+            confirmed: `✅ Good news! Your order #${shortId} has been confirmed by the seller. We're preparing it for shipment.`,
+            shipped:   `🚚 Your order #${shortId} has been shipped! Your package is on its way — the delivery agent will contact you soon.`,
+            delivered: `📦 Your order #${shortId} has been marked as delivered. Please open the order tracking page and tap "I've Received My Order" to confirm receipt.`,
+            cancelled: `❌ Your order #${shortId} has been cancelled by the seller. Please contact us if you have any questions.`
+          };
+          const msg = msgMap[newStatus];
+          if (msg) {
+            MessagesAPI.send({ shop_id: activeShop.id, receiver_id: o.buyer_id, text: msg })
+              .catch(e => console.warn('Notification send failed:', e));
+          }
+        }
+      }
       applyOrderFilters();
       buildRecentOrders();
       updateStats();
@@ -1273,6 +1297,19 @@
           conversations = ((await MessagesAPI.threads(activeShop.id)) || []).map(normalizeThread);
         } catch(e) { conversations = []; }
         buildChatThreads();
+
+        // Handle notification deep-link: ?panel=chat&buyer=<uuid>
+        const _dp = new URLSearchParams(window.location.search);
+        if (_dp.get('panel') === 'chat') {
+          showPanel('chat',
+            document.querySelector('.dash-nav-item[onclick*="chat"]'),
+            document.querySelector('.dash-tab[onclick*="chat"]'));
+          const _buyerId = _dp.get('buyer');
+          if (_buyerId) {
+            const _match = conversations.find(c => c.otherUserId === _buyerId);
+            if (_match) openConv(_match.id);
+          }
+        }
 
         updateStats();
         updateBadges();

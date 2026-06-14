@@ -165,6 +165,11 @@
       renderCategories();
       renderAbout();
 
+      /* Auto-open chat drawer when arriving from a notification link */
+      if (params.get('openChat') === '1') {
+        setTimeout(() => openChat(), 400);
+      }
+
       const _u = Auth.getUser();
       const _wrap = document.getElementById('review-form-wrap');
       _wrap.style.display = 'block';

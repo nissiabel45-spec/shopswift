@@ -445,6 +445,24 @@ const MessagesAPI = {
     return data || 0;
   },
 
+  async recentNotifs(limit = 8) {
+    const user = Auth.getUser();
+    if (!user) return [];
+    const { data } = await sb
+      .from('messages')
+      .select('id, text, image_url, created_at, read, shop_id, sender_id, shops(name, emoji), sender:profiles!sender_id(name)')
+      .eq('receiver_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    const seen = new Set();
+    return (data || []).filter(m => {
+      const key = m.shop_id + '|' + m.sender_id;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  },
+
   subscribe(shopId, userId, callback) {
     return sb.channel(`messages-${shopId}-${userId}`)
       .on('postgres_changes', {

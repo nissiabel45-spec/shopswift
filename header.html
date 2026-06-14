@@ -104,6 +104,95 @@
       line-height: 1;
     }
 
+    /* ── Notification dropdown ── */
+    .notif-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 12px);
+      right: -8px;
+      width: 340px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.14);
+      z-index: 500;
+      overflow: hidden;
+    }
+    .notif-dropdown.open { display: block; }
+    .notif-dropdown::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      right: 15px;
+      width: 11px;
+      height: 11px;
+      background: #fff;
+      border-left: 1px solid #e5e7eb;
+      border-top: 1px solid #e5e7eb;
+      transform: rotate(45deg);
+    }
+    .notif-dropdown-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px 10px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .notif-dropdown-header strong { font-size: 14px; font-weight: 700; color: #1c1c1c; }
+    .notif-mark-read {
+      font-size: 12px; color: #2563eb; background: none;
+      border: none; cursor: pointer; padding: 0; font-weight: 500;
+    }
+    .notif-mark-read:hover { text-decoration: underline; }
+    .notif-list { max-height: 360px; overflow-y: auto; }
+    .notif-item {
+      display: flex; align-items: flex-start; gap: 11px;
+      padding: 11px 16px; border-bottom: 1px solid #f9fafb;
+      text-decoration: none; color: inherit;
+      transition: background 0.12s; position: relative;
+    }
+    .notif-item:last-child { border-bottom: none; }
+    .notif-item:hover { background: #f9f8f6; }
+    .notif-item.unread { background: #f0f7ff; }
+    .notif-item.unread:hover { background: #e4f0ff; }
+    .notif-item-avatar {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: #e0f2fe; display: flex; align-items: center;
+      justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .notif-item-body { flex: 1; min-width: 0; padding-right: 10px; }
+    .notif-item-title { font-size: 13px; font-weight: 600; color: #1c1c1c; margin-bottom: 2px; }
+    .notif-item-preview {
+      font-size: 12.5px; color: #6b7280;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+    .notif-item-time { font-size: 11px; color: #9ca3af; }
+    .notif-item-dot {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      width: 8px; height: 8px; border-radius: 50%; background: #2563eb; flex-shrink: 0;
+    }
+    .notif-loading, .notif-empty {
+      text-align: center; padding: 2.5rem 1rem;
+      font-size: 13px; color: #9ca3af;
+    }
+    .notif-footer {
+      padding: 10px 16px; border-top: 1px solid #f3f4f6; text-align: center;
+    }
+    .notif-footer a {
+      font-size: 13px; color: #2563eb; text-decoration: none; font-weight: 500;
+    }
+    .notif-footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 480px) {
+      .notif-dropdown {
+        position: fixed; top: 99px; left: 0; right: 0;
+        width: 100%; border-radius: 0 0 12px 12px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+      }
+      .notif-dropdown::before { display: none; }
+    }
+
     /* hamburger - hidden on desktop */
     .hamburger {
       display: none;
@@ -394,9 +483,22 @@
       </div>
 
       <div class="right-section">
-        <span class="icon-wrap" onclick="handleBellClick()" style="cursor:pointer;" title="Messages &amp; notifications">
-          <img class="notifications-icon" src="assets/notifications.svg" alt="Notifications">
-          <span class="hdr-badge" id="notif-count"></span>
+        <span class="icon-wrap" id="bell-wrap" style="cursor:pointer;" title="Messages &amp; notifications">
+          <img class="notifications-icon" src="assets/notifications.svg" alt="Notifications" onclick="handleBellClick()">
+          <span class="hdr-badge" id="notif-count" onclick="handleBellClick()"></span>
+          <!-- Notification dropdown -->
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-dropdown-header">
+              <strong>Notifications</strong>
+              <button class="notif-mark-read" onclick="markAllNotifsRead(event)">Mark all read</button>
+            </div>
+            <div class="notif-list" id="notifList">
+              <div class="notif-loading">Loading…</div>
+            </div>
+            <div class="notif-footer">
+              <a href="#" onclick="viewAllNotifs(event)">View all messages</a>
+            </div>
+          </div>
         </span>
         <span class="icon-wrap" onclick="window.location.href='cart.html'" style="cursor:pointer;">
           <i class="ti ti-shopping-cart" style="font-size:24px;color:#555;"></i>
@@ -508,12 +610,122 @@
       }
     }
 
-    /* -- Bell icon: navigate to messages for the current role -- */
+    /* -- Bell icon: toggle notification dropdown -- */
     function handleBellClick() {
+      const dropdown = document.getElementById('notifDropdown');
+      if (!dropdown) return;
       try {
         const user = JSON.parse(localStorage.getItem('cammarket_user') || 'null');
         if (!user) { window.location.href = 'project.html'; return; }
-        window.location.href = user.role === 'seller' ? 'seller-dashboard.html' : 'profile.html';
+      } catch(_) { window.location.href = 'project.html'; return; }
+
+      if (dropdown.classList.contains('open')) {
+        dropdown.classList.remove('open');
+      } else {
+        dropdown.classList.add('open');
+        loadNotifDropdown();
+      }
+    }
+
+    function closeNotifDropdown() {
+      const d = document.getElementById('notifDropdown');
+      if (d) d.classList.remove('open');
+    }
+
+    /* Close when clicking outside the bell wrap */
+    document.addEventListener('click', function(e) {
+      const dropdown = document.getElementById('notifDropdown');
+      const bellWrap = document.getElementById('bell-wrap');
+      if (dropdown && dropdown.classList.contains('open')) {
+        if (!dropdown.contains(e.target) && bellWrap && !bellWrap.contains(e.target)) {
+          dropdown.classList.remove('open');
+        }
+      }
+    });
+
+    function _ntAgo(iso) {
+      if (!iso) return '';
+      const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+      if (m < 1)  return 'just now';
+      if (m < 60) return m + 'm ago';
+      const h = Math.floor(m / 60);
+      if (h < 24) return h + 'h ago';
+      return Math.floor(h / 24) + 'd ago';
+    }
+
+    function _esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function loadNotifDropdown() {
+      const list = document.getElementById('notifList');
+      if (!list) return;
+      list.innerHTML = '<div class="notif-loading">Loading…</div>';
+      try {
+        const user = JSON.parse(localStorage.getItem('cammarket_user') || 'null');
+        if (!user) { list.innerHTML = '<div class="notif-empty">Sign in to see notifications</div>'; return; }
+        const isSeller = user.role === 'seller';
+
+        if (typeof MessagesAPI === 'undefined') {
+          list.innerHTML = '<div class="notif-empty">Could not load notifications</div>'; return;
+        }
+
+        const notifs = await MessagesAPI.recentNotifs(8);
+        if (!notifs.length) {
+          list.innerHTML = '<div class="notif-empty">No notifications yet</div>';
+          return;
+        }
+
+        list.innerHTML = notifs.map(n => {
+          const shop    = n.shops  || {};
+          const sender  = n.sender || {};
+          /* Buyers see shop name; sellers see buyer name */
+          const name    = isSeller ? (sender.name || 'Customer') : (shop.name || 'Shop');
+          const emoji   = shop.emoji || '🏪';
+          const preview = n.image_url && !n.text ? '📷 Photo'
+                        : (_esc(n.text || '')).slice(0, 60) + (( n.text || '').length > 60 ? '…' : '');
+          const time    = _ntAgo(n.created_at);
+          const unread  = !n.read;
+          const href    = isSeller
+            ? `seller-dashboard.html?panel=chat&buyer=${encodeURIComponent(n.sender_id)}`
+            : `shop.html?id=${encodeURIComponent(n.shop_id)}&openChat=1`;
+
+          return `<a class="notif-item${unread ? ' unread' : ''}" href="${href}" onclick="closeNotifDropdown()">
+            <div class="notif-item-avatar">${_esc(emoji)}</div>
+            <div class="notif-item-body">
+              <div class="notif-item-title">Message from ${_esc(name)}</div>
+              <div class="notif-item-preview">${preview || 'Sent a message'}</div>
+              <div class="notif-item-time">${time}</div>
+            </div>
+            ${unread ? '<div class="notif-item-dot"></div>' : ''}
+          </a>`;
+        }).join('');
+
+      } catch(e) {
+        const list2 = document.getElementById('notifList');
+        if (list2) list2.innerHTML = '<div class="notif-empty">Could not load notifications</div>';
+      }
+    }
+
+    async function markAllNotifsRead(e) {
+      if (e) e.preventDefault();
+      try {
+        const user = JSON.parse(localStorage.getItem('cammarket_user') || 'null');
+        if (!user || typeof sb === 'undefined') return;
+        await sb.from('messages').update({ read: true }).eq('receiver_id', user.id).eq('read', false);
+        if (typeof refreshBadges === 'function') refreshBadges();
+        loadNotifDropdown();
+      } catch(_) {}
+    }
+
+    function viewAllNotifs(e) {
+      if (e) e.preventDefault();
+      closeNotifDropdown();
+      try {
+        const user = JSON.parse(localStorage.getItem('cammarket_user') || 'null');
+        window.location.href = (!user)          ? 'project.html'
+                             : user.role === 'seller' ? 'seller-dashboard.html?panel=chat'
+                             : 'profile.html';
       } catch(_) { window.location.href = 'project.html'; }
     }
 

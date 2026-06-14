@@ -3505,3 +3505,190 @@ textarea.prod-form-input { height: auto; padding: 8px 10px; resize: vertical; }
   background: #f3f4f6; font-size: 22px; flex-shrink: 0;
 }
 .dash-product-row-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ============================================================
+   COMPREHENSIVE MOBILE / RESPONSIVE OVERRIDES
+   On ≤480px the second-header becomes a side-drawer so it
+   no longer occupies vertical space. The mobile-search bar
+   (≈44px, fixed below the 55px top bar) becomes the only
+   second row → effective header = 99px.
+   ============================================================ */
+
+/* ── Global mobile padding-top fix ─────────────────────────── */
+@media (max-width: 480px) {
+  body.shop-page,
+  body.tracking-page,
+  body.cart-page,
+  body.checkout-page,
+  body.product-page,
+  body.profile-page,
+  body.auth-page { padding-top: 99px; }
+
+  body.dash { padding-top: 99px; }
+
+  .search-and-browse { padding-top: 99px; }
+
+  /* Home page uses margin-top instead of padding-top */
+  .page-content { margin-top: 99px; }
+}
+
+/* ── Shop page ──────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .shop-profile-bar { padding: 0 1rem 1.25rem; }
+  .shop-profile-inner { gap: 1rem; }
+  .shop-content { padding: 0 1rem; margin: 1.5rem auto; }
+  .product-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .shop-tabs-bar { padding: 0 0.75rem; }
+}
+@media (max-width: 480px) {
+  .shop-profile-inner { flex-direction: column; align-items: flex-start; }
+  .shop-profile-avatar { margin-top: -28px; width: 72px; height: 72px; font-size: 34px; border-radius: 14px; }
+  .shop-profile-name { font-size: 18px; }
+  .shop-tabs-bar { padding: 0 0.25rem; }
+  .shop-tab { padding: 10px 11px; font-size: 12.5px; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .shop-about-card { padding: 1.25rem; }
+  .shop-profile-meta { gap: 10px; font-size: 12px; }
+}
+
+/* ── Product detail page ────────────────────────────────────── */
+@media (max-width: 480px) {
+  .product-detail-wrap { padding: 0 1rem; margin: 1rem auto; gap: 1rem; }
+  .product-main-img { height: 240px; font-size: 80px; }
+  .product-info-panel { padding: 1.25rem; }
+  .product-info-panel h1 { font-size: 18px; }
+  .product-big-price { font-size: 24px; }
+  .related-section { padding: 0 1rem 2rem; }
+  .product-action-row { gap: 8px; }
+  .btn-add-cart, .btn-buy-now { min-width: 0; padding: 11px; font-size: 13px; }
+}
+
+/* ── Cart page ──────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .cart-layout { padding: 0 1rem; margin: 1rem auto; }
+}
+@media (max-width: 480px) {
+  .cart-item { gap: 10px; padding: 1rem; }
+  .cart-item-img { width: 56px; height: 56px; font-size: 24px; }
+  .cart-item-name { font-size: 14px; }
+  .cart-item-total { min-width: 56px; font-size: 14px; }
+  .cart-summary-panel { position: static; }
+}
+
+/* ── Checkout page ──────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .checkout-layout { padding: 0 1rem 2rem; margin: 1rem auto; }
+  .checkout-section { padding: 1.25rem; }
+}
+
+/* ── Order tracking page ────────────────────────────────────── */
+@media (max-width: 600px) {
+  .tracking-layout { padding: 0 1rem 2rem; }
+}
+@media (max-width: 480px) {
+  .tracking-header-card { padding: 1.25rem; flex-direction: column; align-items: flex-start; }
+  .tracking-timeline { padding: 1.25rem; }
+  .tracking-detail-card { padding: 1.25rem; }
+  .tracking-seller-card { flex-wrap: wrap; gap: 10px; }
+  .btn-contact-seller { width: 100%; text-align: center; justify-content: center; }
+}
+
+/* ── Profile page ───────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .profile-wrap { padding: 1rem 1rem 3rem; }
+}
+@media (max-width: 480px) {
+  .profile-hero { padding: 1.25rem; }
+  .profile-card { padding: 1.25rem; }
+  .profile-hero-name { font-size: 18px; }
+}
+
+/* ── Seller dashboard ───────────────────────────────────────── */
+
+/* Always wrap the card so tables don't break the layout */
+.dash-card { min-width: 0; }
+.dash-card > .dash-data-table,
+.dash-card > .dash-order-list { min-width: 0; }
+
+/* Scrollable table wrapper already on .dash-card — make tables
+   themselves scrollable on narrow viewports */
+@media (max-width: 900px) {
+  .dash-data-table { min-width: 540px; }
+  .dash-card { overflow-x: auto; }
+  .dash-overview-grid > .dash-card { overflow: visible; }
+}
+
+/* Mobile: stack chat panel vertically */
+@media (max-width: 600px) {
+  .dash-main { padding: 1rem; }
+  .dash-page-title { font-size: 20px; }
+
+  .dash-chat-shell {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 480px;
+  }
+  .dash-chat-list {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  /* Restore thread info hidden at 900px */
+  .dash-chat-thread-name,
+  .dash-chat-thread-preview,
+  .dash-chat-thread-time,
+  .dash-chat-unread { display: block; }
+  .dash-chat-thread-avatar { margin: 0; }
+  .dash-chat-unread { display: flex; }
+
+  .dash-stats-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .dash-overview-grid { gap: 0.75rem; }
+}
+@media (max-width: 480px) {
+  .dash-tabs { overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+  .dash-tabs::-webkit-scrollbar { display: none; }
+  .dash-tab { white-space: nowrap; padding: 10px 12px; font-size: 12.5px; }
+  .dash-stat-value { font-size: 22px; }
+  .dash-chat-messages { padding: 0.75rem; }
+  .dash-order-status-tabs { gap: 4px; }
+  .dash-ostab { font-size: 11.5px; padding: 4px 10px; }
+}
+
+/* ── Search & Browse page ───────────────────────────────────── */
+@media (max-width: 768px) {
+  .main { padding: 1.25rem 1rem; }
+  .search-bar-hero { gap: 8px; }
+}
+@media (max-width: 480px) {
+  .page-hero { padding: 1.5rem 1rem 0; }
+  .page-hero h1 { font-size: 20px; }
+  .page-hero p { font-size: 13px; }
+  .main { padding: 1rem; gap: 1rem; }
+  /* Sidebar becomes a horizontal scrollable filter strip */
+  .sidebar { position: static; padding: 0.75rem; }
+  .sidebar-section:not(:first-child) { display: none; }
+  .sidebar-option { padding: 6px 8px; font-size: 13px; }
+  .shop-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+  .select-wrap { min-width: 120px; }
+}
+
+/* ── Register & Auth pages ──────────────────────────────────── */
+@media (max-width: 480px) {
+  .auth-wrap { padding: 16px 12px; min-height: calc(100vh - 99px); }
+  .form-box { padding: 24px 16px; }
+  .form-box h2 { font-size: 26px; }
+  .reg-step-line { width: 36px; }
+  .role-cards { grid-template-columns: 1fr; }
+}
+
+/* ── Create Shop page ───────────────────────────────────────── */
+@media (max-width: 480px) {
+  .create-shop-card { padding: 1.5rem 1.25rem; }
+}
+
+/* ── Home page sections ─────────────────────────────────────── */
+@media (max-width: 480px) {
+  .shops-grid { padding: 0 12px 24px; }
+  .section-title { padding: 20px 12px 10px; }
+}
