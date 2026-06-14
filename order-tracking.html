@@ -140,6 +140,7 @@
 
     let realtimeChannel = null;
     let currentOrder    = null;
+    let currentShopId   = null;
 
     function showNoOrder() {
       document.getElementById('tracking-layout').innerHTML = `
@@ -223,6 +224,7 @@
 
       /* Seller info from first item */
       const firstItem = items[0];
+      currentShopId = firstItem?.shop_id || null;
       document.getElementById('seller-emoji').innerHTML = '<i class="ti ti-building-store" style="font-size:1.5rem;"></i>';
       document.getElementById('seller-name').textContent  = firstItem?.shop_name || 'ShopSwift Seller';
       document.getElementById('seller-loc').textContent   = 'Cameroon';
@@ -282,7 +284,11 @@
     }
 
     function contactSeller() {
-      alert('Opening chat with seller...\n\n(Messaging is available from the shop page.)');
+      if (!currentShopId) {
+        alert('Shop information is not available for this order.');
+        return;
+      }
+      window.location.href = `shop.html?id=${currentShopId}&openChat=1`;
     }
 
     /* Clean up Realtime on page unload */
