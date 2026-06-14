@@ -306,6 +306,12 @@ const OrdersAPI = {
     return data || [];
   },
 
+  async confirmDelivery(orderId) {
+    const { data, error } = await sb.rpc('buyer_confirm_delivery', { p_order_id: orderId });
+    if (error) throw new Error(error.message);
+    return data;
+  },
+
   subscribeToOrder(orderId, callback) {
     return sb.channel(`order-${orderId}`)
       .on('postgres_changes', {

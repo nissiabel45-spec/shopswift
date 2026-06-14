@@ -518,15 +518,16 @@
         : '—';
       const customer = o.buyer_name || o.customer_name || o.customer || 'Customer';
       return {
-        id:       String(o.id || o.order_id || ''),
+        id:             String(o.id || o.order_id || ''),
         customer,
-        avatar:   customer.charAt(0).toUpperCase(),
-        product:  o.product_name || (o.items && o.items[0]?.name) || 'Product',
-        qty:      Number(o.qty || o.quantity || (o.items && o.items[0]?.qty) || 1),
-        amount:   Number(o.total || o.total_amount || o.amount || 0),
-        status:   o.status || 'pending',
+        avatar:         customer.charAt(0).toUpperCase(),
+        product:        o.product_name || (o.items && o.items[0]?.name) || 'Product',
+        qty:            Number(o.qty || o.quantity || (o.items && o.items[0]?.qty) || 1),
+        amount:         Number(o.total || o.total_amount || o.amount || 0),
+        status:         o.status || 'pending',
+        buyer_confirmed: o.buyer_confirmed || false,
         date,
-        _raw:     raw
+        _raw:           raw
       };
     }
 
@@ -666,7 +667,11 @@
         return;
       }
       const sc = { pending:'dash-status-pending', shipped:'dash-status-shipped', delivered:'dash-status-done', cancelled:'dash-status-cancelled' };
-      el.innerHTML = list.map(o => `
+      el.innerHTML = list.map(o => {
+        const awaitingBuyer = o.status === 'delivered' && !o.buyer_confirmed;
+        const pillClass = awaitingBuyer ? 'dash-status-pending' : (sc[o.status] || '');
+        const pillLabel = awaitingBuyer ? 'Awaiting Buyer' : o.status;
+        return `
         <tr>
           <td style="font-size:12px;">${o.id.slice(0,8)}…</td>
           <td><div style="display:flex;align-items:center;gap:8px;"><div class="dash-order-avatar" style="width:30px;height:30px;font-size:12px;">${o.avatar}</div>${o.customer}</div></td>
@@ -674,15 +679,16 @@
           <td>${o.qty}</td>
           <td>FCFA ${o.amount.toLocaleString()}</td>
           <td>${o.date}</td>
-          <td><span class="dash-status-pill ${sc[o.status] || ''}">${o.status}</span></td>
+          <td><span class="dash-status-pill ${pillClass}" title="${awaitingBuyer ? 'Waiting for buyer to confirm receipt' : ''}">${pillLabel}</span></td>
           <td>
             <div class="dash-row-actions">
               ${o.status === 'pending'  ? `<button class="dash-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="updateOrderStatus('${o.id}','shipped')">Ship</button>` : ''}
-              ${o.status === 'shipped'  ? `<button class="dash-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="updateOrderStatus('${o.id}','delivered')">Delivered</button>` : ''}
+              ${o.status === 'shipped'  ? `<button class="dash-btn-outline" style="padding:4px 10px;font-size:12px;" onclick="updateOrderStatus('${o.id}','delivered')">Mark Delivered</button>` : ''}
               ${o.status !== 'cancelled' && o.status !== 'delivered' ? `<button class="dash-btn-outline" style="padding:4px 10px;font-size:12px;color:#c0392b;border-color:#c0392b;" onclick="updateOrderStatus('${o.id}','cancelled')">Cancel</button>` : ''}
             </div>
           </td>
-        </tr>`).join('');
+        </tr>`;
+      }).join('');
     }
 
     function applyOrderFilters() {
@@ -956,9 +962,10 @@
           const myId = Auth.getUser()?.id;
           const msgs = await MessagesAPI.conversation(activeShop.id, conv.otherUserId);
           conv.messages = msgs.map(m => ({
-            text: m.text || '',
-            mine: m.sender_id === myId,
-            time: formatMsgTime(m.created_at)
+            text:       m.text || '',
+            mine:       m.sender_id === myId,
+            time:       formatMsgTime(m.created_at),
+            created_at: m.created_at
           }));
         } catch(e) { conv.messages = []; }
       }
@@ -969,17 +976,58 @@
       if (uc) { uc.textContent = total; uc.style.display = total ? 'inline' : 'none'; }
     }
 
+    function escHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function chatDateLabel(iso) {
+      if (!iso) return '';
+      const d = new Date(iso), today = new Date(), yest = new Date(today);
+      yest.setDate(today.getDate() - 1);
+      if (d.toDateString() === today.toDateString()) return 'Today';
+      if (d.toDateString() === yest.toDateString())  return 'Yesterday';
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+    }
+
     function renderMessages(msgs) {
-      const el = document.getElementById('chat-messages');
+      const el   = document.getElementById('chat-messages');
+      el.style.background = '#ece5dd';
       if (!msgs.length) {
-        el.innerHTML = '<div style="text-align:center;color:#9ca3af;font-size:14px;padding:3rem;">No messages yet in this conversation.</div>';
+        el.innerHTML = '<div style="text-align:center;color:#6b7280;font-size:14px;padding:3rem;">No messages yet in this conversation.</div>';
         return;
       }
-      el.innerHTML = msgs.map(m => `
-        <div class="dash-msg ${m.mine ? 'mine' : 'theirs'}">
-          <div class="dash-msg-bubble">${m.text}</div>
-          <div class="dash-msg-time">${m.time}</div>
-        </div>`).join('');
+      const conv = conversations.find(c => String(c.id) === String(activeConvId));
+      let lastDate = '', html = '';
+      msgs.forEach(m => {
+        const dateStr = chatDateLabel(m.created_at);
+        if (dateStr && dateStr !== lastDate) {
+          html += `<div style="text-align:center;margin:10px 0;"><span style="background:rgba(225,245,254,0.92);color:#546e7a;font-size:12px;padding:4px 14px;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,0.1);">${dateStr}</span></div>`;
+          lastDate = dateStr;
+        }
+        const safeText = escHtml(m.text);
+        if (m.mine) {
+          html += `
+            <div style="display:flex;justify-content:flex-end;margin-bottom:3px;">
+              <div style="max-width:75%;background:#dcf8c6;border-radius:12px 2px 12px 12px;padding:8px 12px 5px;box-shadow:0 1px 2px rgba(0,0,0,0.12);">
+                <div style="font-size:14px;color:#111;word-break:break-word;line-height:1.45;">${safeText}</div>
+                <div style="font-size:11px;color:#6b7280;text-align:right;margin-top:4px;">${m.time}&nbsp;<span style="color:#53d769;">&#10003;&#10003;</span></div>
+              </div>
+            </div>`;
+        } else {
+          const ini  = conv ? conv.initial : '?';
+          const name = conv ? conv.name    : 'Customer';
+          html += `
+            <div style="display:flex;align-items:flex-end;gap:7px;margin-bottom:3px;">
+              <div style="width:30px;height:30px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">${ini}</div>
+              <div style="max-width:75%;background:#fff;border-radius:2px 12px 12px 12px;padding:8px 12px 5px;box-shadow:0 1px 2px rgba(0,0,0,0.12);">
+                <div style="font-size:11px;color:#2563eb;font-weight:600;margin-bottom:3px;">${escHtml(name)}</div>
+                <div style="font-size:14px;color:#111;word-break:break-word;line-height:1.45;">${safeText}</div>
+                <div style="font-size:11px;color:#9ca3af;text-align:right;margin-top:4px;">${m.time}</div>
+              </div>
+            </div>`;
+        }
+      });
+      el.innerHTML = html;
       el.scrollTop = el.scrollHeight;
     }
 
@@ -990,7 +1038,8 @@
       const conv = conversations.find(c => String(c.id) === String(activeConvId));
       if (!conv) return;
       input.value = '';
-      const localMsg = { text, mine: true, time: formatMsgTime(new Date().toISOString()) };
+      const now = new Date().toISOString();
+      const localMsg = { text, mine: true, time: formatMsgTime(now), created_at: now };
       conv.messages.push(localMsg);
       conv.preview = text;
       renderMessages(conv.messages);

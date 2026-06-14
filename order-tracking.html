@@ -81,6 +81,23 @@
       </button>
     </div>
 
+    <!-- Confirm Receipt — shown when seller marked delivered but buyer hasn't confirmed yet -->
+    <div id="confirm-delivery-wrap" style="display:none;">
+      <div style="background:#fff8e1;border:1.5px solid #fbbf24;border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1rem;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <span style="font-size:1.5rem;">&#128230;</span>
+          <strong style="font-size:15px;color:#92400e;">Your package has been delivered!</strong>
+        </div>
+        <p style="font-size:14px;color:#78350f;margin:0 0 14px;line-height:1.6;">
+          The seller has marked your order as delivered. Please confirm that you have actually received your package to close this order.
+        </p>
+        <button id="confirm-delivery-btn" onclick="confirmDelivery()"
+          style="width:100%;padding:12px;background:#2563eb;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">
+          &#10003;&nbsp; I've Received My Order
+        </button>
+      </div>
+    </div>
+
     <!-- Back links -->
     <div style="text-align:center;margin-top:2rem;">
       <a href="home.html" style="color:#7494ec;font-size:14px;text-decoration:none;font-weight:500;">&#8592; Back to Home</a>
@@ -122,6 +139,7 @@
     };
 
     let realtimeChannel = null;
+    let currentOrder    = null;
 
     function showNoOrder() {
       document.getElementById('tracking-layout').innerHTML = `
@@ -155,6 +173,25 @@
         if (i < idx) el.classList.add('done');
         else if (i === idx) el.classList.add('active');
       });
+    }
+
+    /* Wraps applyStatus and also handles buyer_confirmed state */
+    function applyOrderState(order) {
+      const status    = order.status || 'pending';
+      const confirmed = order.buyer_confirmed || false;
+
+      applyStatus(status);
+
+      /* Override pill when seller delivered but buyer hasn't confirmed */
+      if (status === 'delivered' && !confirmed) {
+        const pill = document.getElementById('status-pill');
+        pill.textContent = 'Awaiting Your Confirmation';
+        pill.className   = 'tracking-status-pill shipped';
+      }
+
+      /* Show / hide the confirm-receipt card */
+      const wrap = document.getElementById('confirm-delivery-wrap');
+      if (wrap) wrap.style.display = (status === 'delivered' && !confirmed) ? 'block' : 'none';
     }
 
     function renderItems(order) {
@@ -201,26 +238,41 @@
       const orderId = localStorage.getItem('cammarket_last_order_id');
       if (!orderId) { showNoOrder(); return; }
 
-      let order;
       try {
-        order = await OrdersAPI.get(orderId);
+        currentOrder = await OrdersAPI.get(orderId);
       } catch (err) {
         showNoOrder();
         return;
       }
 
-      renderOrderMeta(order);
-      applyStatus(order.status || 'pending');
-      renderItems(order);
+      renderOrderMeta(currentOrder);
+      applyOrderState(currentOrder);
+      renderItems(currentOrder);
 
-      /* Realtime subscription for live status updates */
+      /* Realtime: catches both status and buyer_confirmed changes */
       realtimeChannel = OrdersAPI.subscribeToOrder(orderId, updated => {
-        applyStatus(updated.status);
+        currentOrder = { ...currentOrder, ...updated };
+        applyOrderState(currentOrder);
         if (updated.total) {
           document.getElementById('tracking-total').textContent =
             `FCFA ${Number(updated.total).toLocaleString()}`;
         }
       });
+    }
+
+    async function confirmDelivery() {
+      const btn = document.getElementById('confirm-delivery-btn');
+      btn.disabled    = true;
+      btn.textContent = 'Confirming…';
+      try {
+        await OrdersAPI.confirmDelivery(currentOrder.id);
+        currentOrder.buyer_confirmed = true;
+        applyOrderState(currentOrder);
+      } catch(e) {
+        alert(e.message || 'Could not confirm delivery. Please try again.');
+        btn.disabled    = false;
+        btn.innerHTML   = '&#10003;&nbsp; I\'ve Received My Order';
+      }
     }
 
     function contactSeller() {
