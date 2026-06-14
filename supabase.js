@@ -134,8 +134,9 @@ const ShopsAPI = {
     const { data: sd } = await sb.auth.getSession();
     const session = sd?.session;
     if (!session) throw new Error('Session expired. Please sign in again.');
+    const { verified = false, ...rest } = shopData;
     const { data, error } = await sb.from('shops')
-      .insert({ ...shopData, owner_id: session.user.id, verified: true })
+      .insert({ ...rest, owner_id: session.user.id, verified })
       .select().single();
     if (error) throw new Error(error.message);
     localStorage.setItem('cammarket_active_shop', data.id);
@@ -214,6 +215,15 @@ const ProductsAPI = {
     const { error } = await sb.storage.from('product-images').upload(path, file, { upsert: true });
     if (error) throw new Error(error.message);
     const { data } = sb.storage.from('product-images').getPublicUrl(path);
+    return data.publicUrl;
+  },
+
+  async uploadVideo(productId, file) {
+    const ext  = (file.name.split('.').pop() || 'mp4').toLowerCase();
+    const path = `${productId}/video.${ext}`;
+    const { error } = await sb.storage.from('product-videos').upload(path, file, { upsert: true });
+    if (error) throw new Error(error.message);
+    const { data } = sb.storage.from('product-videos').getPublicUrl(path);
     return data.publicUrl;
   }
 };
@@ -498,8 +508,11 @@ async function refreshBadges() {
 /* ── addToCartAndNotify (helper for shop/product pages) ──────────── */
 async function addToCartAndNotify(productId, qty = 1, btnEl = null) {
   if (!Auth.isLoggedIn()) {
-    const redirect = encodeURIComponent(window.location.href);
-    window.location.href = `project.html?redirect=${redirect}`;
+    if (typeof showSigninPrompt === 'function') {
+      showSigninPrompt('Sign in to add items to your cart');
+    } else {
+      window.location.href = `project.html?redirect=${encodeURIComponent(window.location.href)}`;
+    }
     return;
   }
   const orig = btnEl ? btnEl.innerHTML : null;

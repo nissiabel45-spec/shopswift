@@ -486,7 +486,8 @@
     // ── CHAT DRAWER ───────────────────────────────────────────────────
     async function openChat() {
       if (!Auth.isLoggedIn()) {
-        window.location.href = `project.html?redirect=${encodeURIComponent(window.location.href)}`;
+        if (typeof showSigninPrompt === 'function') showSigninPrompt('Sign in to message the seller');
+        else window.location.href = `project.html?redirect=${encodeURIComponent(window.location.href)}`;
         return;
       }
       const u = Auth.getUser();
@@ -586,7 +587,8 @@
       e.preventDefault();
       e.stopPropagation();
       if (!Auth.isLoggedIn()) {
-        window.location.href = `project.html?redirect=${encodeURIComponent(window.location.href)}`;
+        if (typeof showSigninPrompt === 'function') showSigninPrompt('Sign in to buy this product');
+        else window.location.href = `project.html?redirect=${encodeURIComponent(window.location.href)}`;
         return;
       }
       const orig = btn.textContent;

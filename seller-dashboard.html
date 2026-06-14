@@ -444,21 +444,48 @@
               placeholder="Briefly describe this product..."></textarea>
           </div>
 
+          <!-- ── Media upload: Image or Video ── -->
           <div class="prod-form-field full">
-            <label class="prod-form-label">Product Image (from your device)</label>
-            <div class="prod-img-upload-area" onclick="document.getElementById('pm-image').click()">
-              <div class="prod-img-preview-box" id="prodImgBox">
-                <span class="prod-img-placeholder"></span>
-              </div>
-              <div>
-                <div style="font-size:13px;font-weight:600;color:#1c1c1c;margin-bottom:4px;">
-                  Click to choose a photo
+            <label class="prod-form-label">Product Media</label>
+
+            <!-- Tabs -->
+            <div class="media-type-tabs">
+              <button type="button" class="media-tab active" id="tab-image" onclick="switchMediaTab('image')">🖼️ Image</button>
+              <button type="button" class="media-tab" id="tab-video" onclick="switchMediaTab('video')">🎬 Video</button>
+            </div>
+
+            <!-- Image upload -->
+            <div id="upload-image-section">
+              <div class="prod-img-upload-area" onclick="document.getElementById('pm-image').click()">
+                <div class="prod-img-preview-box" id="prodImgBox">
+                  <span class="prod-img-placeholder"></span>
                 </div>
-                <div style="font-size:12px;color:#9ca3af;">JPG, PNG or WebP Â· max 5 MB</div>
-                <div style="font-size:12px;color:#2563eb;margin-top:4px;" id="imgFileName"></div>
+                <div>
+                  <div style="font-size:13px;font-weight:600;color:#1c1c1c;margin-bottom:4px;">Click to choose a photo</div>
+                  <div style="font-size:12px;color:#9ca3af;">JPG, PNG or WebP · max 5 MB</div>
+                  <div style="font-size:12px;color:#2563eb;margin-top:4px;" id="imgFileName"></div>
+                </div>
+                <input type="file" id="pm-image" accept="image/*" style="display:none;" onchange="handleImageUpload(this)">
               </div>
-              <input type="file" id="pm-image" accept="image/*" style="display:none;"
-                onchange="handleImageUpload(this)">
+            </div>
+
+            <!-- Video upload -->
+            <div id="upload-video-section" style="display:none;">
+              <div class="prod-img-upload-area" onclick="document.getElementById('pm-video').click()">
+                <div class="prod-img-preview-box" id="prodVideoBox" style="background:#111;">
+                  <span class="prod-img-placeholder" style="font-size:2rem;color:#fff;">🎬</span>
+                </div>
+                <div>
+                  <div style="font-size:13px;font-weight:600;color:#1c1c1c;margin-bottom:4px;">Click to choose a video</div>
+                  <div style="font-size:12px;color:#9ca3af;">MP4, MOV or WebM · max 100 MB · max 3 min</div>
+                  <div style="font-size:12px;color:#6b7280;margin-top:2px;">Recommended: 16:9 ratio, min 480p resolution</div>
+                  <div style="font-size:12px;color:#2563eb;margin-top:4px;" id="videoFileName"></div>
+                </div>
+                <input type="file" id="pm-video" accept="video/mp4,video/quicktime,video/webm,video/avi,video/x-msvideo" style="display:none;" onchange="handleVideoUpload(this)">
+              </div>
+              <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 12px;margin-top:8px;font-size:12px;color:#92400e;line-height:1.5;">
+                📋 <strong>Video guidelines:</strong> MP4/MOV/WebM · Max 100 MB · Duration 10 s – 3 min · Min 480p · 16:9 aspect ratio recommended · No excessive text overlay or watermarks
+              </div>
             </div>
           </div>
 
@@ -484,6 +511,9 @@
     let conversations = [];
     let activeShop          = null;
     let currentProductImage = null;
+    let currentProductVideo = null;   // File object for new video to upload
+    let currentProductVideoUrl = null; // existing video URL (when editing)
+    let currentMediaType    = 'image'; // 'image' | 'video'
     let currentLogoBase64   = null;
     let editingProductId    = null;
     let activeConvId        = null;
@@ -512,7 +542,8 @@
         sold:  p.sold || 0,
         desc:  p.description || '',
         cat:   p.cat || '',
-        image: p.image_url || p.image || null
+        image: p.image_url || p.image || null,
+        video: p.video_url || null
       };
     }
 
@@ -765,11 +796,16 @@
           <td>
             <div style="display:flex;align-items:center;gap:10px;">
               <div class="dash-product-row-thumb" style="display:flex;align-items:center;justify-content:center;">
-                ${p.image
-                  ? `<img src="${p.image}" style="width:100%;height:100%;object-fit:cover;">`
-                  : `<i class="ti ti-package" style="font-size:1.1rem;color:#9ca3af;"></i>`}
+                ${p.video
+                  ? `<div style="position:relative;width:100%;height:100%;background:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;"><i class="ti ti-player-play-filled" style="font-size:1rem;color:#fff;"></i></div>`
+                  : p.image
+                    ? `<img src="${p.image}" style="width:100%;height:100%;object-fit:cover;">`
+                    : `<i class="ti ti-package" style="font-size:1.1rem;color:#9ca3af;"></i>`}
               </div>
-              <div class="dash-product-row-name">${p.name}</div>
+              <div>
+                <div class="dash-product-row-name">${p.name}</div>
+                ${p.video ? `<span style="font-size:10px;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:4px;font-weight:600;">🎬 VIDEO</span>` : ''}
+              </div>
             </div>
           </td>
           <td>${p.cat || '—'}</td>
@@ -800,16 +836,27 @@
     function filterByStock(s)  { prodStockFilter = s; applyProductFilters(); }
 
     // ─── PRODUCT MODAL ───────────────────────────────────────────────────
+    function _resetMediaState() {
+      currentProductImage    = null;
+      currentProductVideo    = null;
+      currentProductVideoUrl = null;
+      switchMediaTab('image');
+      document.getElementById('imgFileName').textContent   = '';
+      document.getElementById('videoFileName').textContent = '';
+      document.getElementById('prodImgBox').innerHTML   = '<span class="prod-img-placeholder"></span>';
+      document.getElementById('prodVideoBox').innerHTML = '<span class="prod-img-placeholder" style="font-size:2rem;color:#fff;">🎬</span>';
+      document.getElementById('pm-image').value = '';
+      document.getElementById('pm-video').value = '';
+    }
+
     function openAddProduct() {
-      editingProductId    = null;
-      currentProductImage = null;
+      editingProductId = null;
+      _resetMediaState();
       document.getElementById('modal-title').textContent = 'Add Product';
       document.getElementById('pm-name').value  = '';
       document.getElementById('pm-price').value = '';
       document.getElementById('pm-stock').value = '';
       document.getElementById('pm-desc').value  = '';
-      document.getElementById('imgFileName').textContent = '';
-      document.getElementById('prodImgBox').innerHTML = '<span class="prod-img-placeholder"></span>';
       document.getElementById('prod-form-error').style.display = 'none';
       document.getElementById('productModal').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -818,17 +865,27 @@
     function editProduct(id) {
       const p = products.find(p => String(p.id) === String(id));
       if (!p) return;
-      editingProductId    = p.id;
-      currentProductImage = p.image || null;
+      editingProductId = p.id;
+      _resetMediaState();
       document.getElementById('modal-title').textContent = 'Edit Product';
       document.getElementById('pm-name').value  = p.name;
       document.getElementById('pm-price').value = p.price;
       document.getElementById('pm-stock').value = p.stock;
       document.getElementById('pm-desc').value  = p.desc || '';
-      document.getElementById('imgFileName').textContent = p.image ? 'Image loaded' : '';
-      document.getElementById('prodImgBox').innerHTML = p.image
-        ? `<img src="${p.image}" style="width:100%;height:100%;object-fit:cover;">`
-        : `<span class="prod-img-placeholder"></span>`;
+
+      if (p.video) {
+        currentProductVideoUrl = p.video;
+        switchMediaTab('video');
+        document.getElementById('videoFileName').textContent = 'Video loaded';
+        document.getElementById('prodVideoBox').innerHTML =
+          `<video src="${p.video}" style="width:100%;height:100%;object-fit:cover;" muted></video>`;
+      } else if (p.image) {
+        currentProductImage = p.image;
+        document.getElementById('imgFileName').textContent = 'Image loaded';
+        document.getElementById('prodImgBox').innerHTML =
+          `<img src="${p.image}" style="width:100%;height:100%;object-fit:cover;">`;
+      }
+
       document.getElementById('prod-form-error').style.display = 'none';
       document.getElementById('productModal').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -837,6 +894,14 @@
     function closeProductModal() {
       document.getElementById('productModal').classList.remove('open');
       document.body.style.overflow = '';
+    }
+
+    function switchMediaTab(type) {
+      currentMediaType = type;
+      document.getElementById('tab-image').classList.toggle('active', type === 'image');
+      document.getElementById('tab-video').classList.toggle('active', type === 'video');
+      document.getElementById('upload-image-section').style.display = type === 'image' ? 'block' : 'none';
+      document.getElementById('upload-video-section').style.display = type === 'video' ? 'block' : 'none';
     }
 
     function handleImageUpload(input) {
@@ -849,6 +914,50 @@
         document.getElementById('prodImgBox').innerHTML =
           `<img src="${base64}" style="width:100%;height:100%;object-fit:cover;">`;
       });
+    }
+
+    function handleVideoUpload(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const errEl = document.getElementById('prod-form-error');
+
+      const allowed = ['video/mp4','video/quicktime','video/webm','video/avi','video/x-msvideo'];
+      if (!allowed.includes(file.type)) {
+        errEl.textContent = 'Unsupported format. Use MP4, MOV, or WebM.';
+        errEl.style.display = 'block'; input.value = ''; return;
+      }
+      if (file.size > 100 * 1024 * 1024) {
+        errEl.textContent = `Video too large (${(file.size/1024/1024).toFixed(1)} MB). Max is 100 MB.`;
+        errEl.style.display = 'block'; input.value = ''; return;
+      }
+
+      const objUrl = URL.createObjectURL(file);
+      const vid = document.createElement('video');
+      vid.preload = 'metadata';
+      vid.onloadedmetadata = () => {
+        URL.revokeObjectURL(objUrl);
+        if (vid.duration < 10) {
+          errEl.textContent = `Video too short (${Math.round(vid.duration)}s). Minimum is 10 seconds.`;
+          errEl.style.display = 'block'; input.value = ''; return;
+        }
+        if (vid.duration > 180) {
+          errEl.textContent = `Video too long (${Math.round(vid.duration)}s). Maximum is 3 minutes (180 s).`;
+          errEl.style.display = 'block'; input.value = ''; currentProductVideo = null; return;
+        }
+        errEl.style.display = 'none';
+        currentProductVideo = file;
+        const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+        document.getElementById('videoFileName').textContent =
+          `✓ ${file.name} · ${sizeMB} MB · ${Math.round(vid.duration)}s`;
+        const previewUrl = URL.createObjectURL(file);
+        document.getElementById('prodVideoBox').innerHTML =
+          `<video src="${previewUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" muted playsinline></video>`;
+      };
+      vid.onerror = () => {
+        errEl.textContent = 'Could not read video. Please try a different file.';
+        errEl.style.display = 'block'; input.value = '';
+      };
+      vid.src = objUrl;
     }
 
     function compressImage(file, maxW, maxH, quality) {
@@ -899,9 +1008,12 @@
 
         if (editingProductId !== null) {
           const payload = { ...baseData };
-          // only include image_url if it's already a storage URL (not base64)
-          if (currentProductImage && !currentProductImage.startsWith('data:')) {
-            payload.image_url = currentProductImage;
+          if (currentMediaType === 'image') {
+            if (currentProductImage && !currentProductImage.startsWith('data:')) {
+              payload.image_url = currentProductImage;
+            }
+          } else {
+            if (currentProductVideoUrl) payload.video_url = currentProductVideoUrl;
           }
           saved = await ProductsAPI.update(editingProductId, payload);
         } else {
@@ -910,17 +1022,28 @@
           });
         }
 
-        // Upload image to Supabase Storage (avoids "Failed to fetch" from large base64 payloads)
-        if (currentProductImage && currentProductImage.startsWith('data:')) {
+        // Upload image (base64 → Storage)
+        if (currentMediaType === 'image' && currentProductImage && currentProductImage.startsWith('data:')) {
           try {
             saveBtn.textContent = 'Uploading image…';
             const blob = dataURLtoBlob(currentProductImage);
             const ext  = blob.type.split('/')[1] || 'jpg';
             const file = new File([blob], `product.${ext}`, { type: blob.type });
             const url  = await ProductsAPI.uploadImage(saved.id, file);
-            saved = await ProductsAPI.update(saved.id, { image_url: url });
+            saved = await ProductsAPI.update(saved.id, { image_url: url, video_url: null });
           } catch (imgErr) {
-            console.warn('Image upload failed, product saved without image:', imgErr.message);
+            console.warn('Image upload failed:', imgErr.message);
+          }
+        }
+
+        // Upload video file → Storage
+        if (currentMediaType === 'video' && currentProductVideo) {
+          try {
+            saveBtn.textContent = 'Uploading video…';
+            const url = await ProductsAPI.uploadVideo(saved.id, currentProductVideo);
+            saved = await ProductsAPI.update(saved.id, { video_url: url, image_url: null });
+          } catch (vidErr) {
+            console.warn('Video upload failed:', vidErr.message);
           }
         }
 

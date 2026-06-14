@@ -3495,8 +3495,21 @@ textarea.prod-form-input { height: auto; padding: 8px 10px; resize: vertical; }
   background: #f3f4f6; display: flex; align-items: center;
   justify-content: center; overflow: hidden; flex-shrink: 0;
 }
-.prod-img-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+.prod-img-preview-box img   { width: 100%; height: 100%; object-fit: cover; }
+.prod-img-preview-box video { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
 .prod-img-placeholder { font-size: 28px; }
+
+/* Media type tabs in product modal */
+.media-type-tabs {
+  display: flex; gap: 6px; margin-bottom: 10px;
+}
+.media-tab {
+  padding: 6px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  border: 1.5px solid #e5e7eb; background: #f9fafb; color: #6b7280;
+  cursor: pointer; transition: all 0.15s;
+}
+.media-tab:hover { border-color: #2563eb; color: #2563eb; }
+.media-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
 
 /* product thumbnail in dashboard table */
 .dash-product-row-thumb {

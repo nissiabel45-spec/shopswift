@@ -572,6 +572,19 @@
 
   </div><!-- /wrapper -->
 
+  <!-- ── Sign-in prompt modal (shown when unauthenticated users try gated actions) ── -->
+  <div id="signin-prompt" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.50);align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#fff;border-radius:18px;padding:32px 28px 24px;max-width:340px;width:100%;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.22);">
+      <div style="font-size:44px;margin-bottom:10px;">🔒</div>
+      <h3 style="margin:0 0 6px;font-size:17px;font-weight:700;color:#1c1c1c;" id="signin-prompt-msg">Sign in to continue</h3>
+      <p style="font-size:13px;color:#6b7280;margin:0 0 22px;line-height:1.5;">Create a free account or sign in to use this feature.</p>
+      <div style="display:flex;gap:10px;">
+        <button onclick="dismissSigninPrompt()" style="flex:1;padding:11px;border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;font-size:14px;cursor:pointer;color:#374151;font-weight:500;">Cancel</button>
+        <button onclick="goToSignin()" style="flex:2;padding:11px;background:#2563eb;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;">Sign In / Register</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* -- Hamburger toggles row-2 drawer on mobile -- */
     const hamburger    = document.getElementById('hamburger');
@@ -750,6 +763,28 @@
 
     /* Refresh badges immediately once the header is in the DOM */
     if (typeof refreshBadges === 'function') refreshBadges();
+
+    /* ── Sign-in prompt ── */
+    let _signinRedirect = '';
+    function showSigninPrompt(msg) {
+      _signinRedirect = window.location.href;
+      const el = document.getElementById('signin-prompt');
+      if (!el) return;
+      document.getElementById('signin-prompt-msg').textContent = msg || 'Sign in to continue';
+      el.style.display = 'flex';
+    }
+    function dismissSigninPrompt() {
+      const el = document.getElementById('signin-prompt');
+      if (el) el.style.display = 'none';
+    }
+    function goToSignin() {
+      dismissSigninPrompt();
+      window.location.href = `project.html?redirect=${encodeURIComponent(_signinRedirect)}`;
+    }
+    /* Close on backdrop click */
+    document.getElementById('signin-prompt').addEventListener('click', function(e) {
+      if (e.target === this) dismissSigninPrompt();
+    });
   </script>
 </body>
 </html>

@@ -91,7 +91,14 @@
     let currentShop    = null;
     let qty = 1;
 
-    function mainImgHTML(product) {
+    function mainMediaHTML(product) {
+      if (product.video_url) {
+        return `<video src="${product.video_url}"
+          controls playsinline preload="metadata"
+          poster="${product.image_url || ''}"
+          style="width:100%;height:100%;object-fit:contain;display:block;background:#000;border-radius:inherit;">
+        </video>`;
+      }
       if (product.image_url) {
         return `<img src="${product.image_url}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="${product.name}">`;
       }
@@ -99,6 +106,11 @@
     }
 
     function thumbHTML(product, idx) {
+      if (product.video_url) {
+        return `<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#111;border-radius:6px;">
+          <i class="ti ti-player-play-filled" style="font-size:1.6rem;color:#fff;"></i>
+        </div>`;
+      }
       if (product.image_url) {
         return `<img src="${product.image_url}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" alt="${product.name}">`;
       }
@@ -128,9 +140,11 @@
       document.getElementById('bread-product').textContent = product.name;
 
       const mainImg = document.getElementById('main-img');
-      mainImg.style.padding = product.image_url ? '0' : '';
-      mainImg.style.overflow = product.image_url ? 'hidden' : '';
-      mainImg.innerHTML = mainImgHTML(product);
+      const hasMedia = product.video_url || product.image_url;
+      mainImg.style.padding   = hasMedia ? '0' : '';
+      mainImg.style.overflow  = hasMedia ? 'hidden' : '';
+      mainImg.style.background = product.video_url ? '#000' : '';
+      mainImg.innerHTML = mainMediaHTML(product);
 
       document.getElementById('product-thumbs').innerHTML = `
         <div class="product-thumb-item active" style="display:flex;align-items:center;justify-content:center;">
@@ -213,7 +227,8 @@
 
     function buyNow() {
       if (!Auth.isLoggedIn()) {
-        window.location.href = `project.html?redirect=${encodeURIComponent(window.location.href)}`;
+        if (typeof showSigninPrompt === 'function') showSigninPrompt('Sign in to purchase this product');
+        else window.location.href = `project.html?redirect=${encodeURIComponent(window.location.href)}`;
         return;
       }
       addToCartAndNotify(currentProduct.id, qty).then(() => {
