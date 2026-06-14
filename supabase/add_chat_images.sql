@@ -17,12 +17,14 @@ VALUES ('chat-images', 'chat-images', true)
 ON CONFLICT (id) DO NOTHING;
 
 -- 4. Allow authenticated users to upload to chat-images
-CREATE POLICY IF NOT EXISTS "chat_images_insert"
+DROP POLICY IF EXISTS "chat_images_insert" ON storage.objects;
+CREATE POLICY "chat_images_insert"
   ON storage.objects FOR INSERT
   TO authenticated
   WITH CHECK (bucket_id = 'chat-images');
 
 -- 5. Allow public reads from chat-images
-CREATE POLICY IF NOT EXISTS "chat_images_select"
+DROP POLICY IF EXISTS "chat_images_select" ON storage.objects;
+CREATE POLICY "chat_images_select"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'chat-images');

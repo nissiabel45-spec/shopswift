@@ -100,11 +100,11 @@
         <span class="count" id="count-5star">0</span>
       </button>
       <button class="sidebar-option" id="btn-4star" onclick="filterByRating(this,4)">
-        &#9733;&#9733;&#9733;&#9733; 4+ stars
+        &#9733;&#9733;&#9733;&#9733; 4 stars
         <span class="count" id="count-4star">0</span>
       </button>
       <button class="sidebar-option" id="btn-3star" onclick="filterByRating(this,3)">
-        &#9733;&#9733;&#9733; 3+ stars
+        &#9733;&#9733;&#9733; 3 stars
         <span class="count" id="count-3star">0</span>
       </button>
     </div>
@@ -221,9 +221,9 @@ function updateSidebarCounts(shops) {
   } else {
     ratingSection.style.display = "";
     ratingDivider.style.display = "";
-    const cnt5 = shops.filter(s => s.rating >= 5).length;
-    const cnt4 = shops.filter(s => s.rating >= 4).length;
-    const cnt3 = shops.filter(s => s.rating >= 3).length;
+    const cnt5 = shops.filter(s => Math.round(s.rating) === 5).length;
+    const cnt4 = shops.filter(s => Math.round(s.rating) === 4).length;
+    const cnt3 = shops.filter(s => Math.round(s.rating) === 3).length;
     document.getElementById("count-5star").textContent = cnt5;
     document.getElementById("count-4star").textContent = cnt4;
     document.getElementById("count-3star").textContent = cnt3;
@@ -310,7 +310,7 @@ function applyFilters() {
     const matchQ   = !activeQuery        || s.name.toLowerCase().includes(activeQuery) || (s.cat||'').toLowerCase().includes(activeQuery) || (s.desc||'').toLowerCase().includes(activeQuery);
     const matchCat = !activeCategory     || s.cat === activeCategory;
     const matchLoc = !activeLocation     || s.loc === activeLocation;
-    const matchRat = !activeMinRating    || (s.rating || 0) >= activeMinRating;
+    const matchRat = !activeMinRating    || Math.round(s.rating || 0) === activeMinRating;
     const matchVer = !activeVerifiedOnly || s.verified;
     return matchQ && matchCat && matchLoc && matchRat && matchVer;
   });
@@ -373,7 +373,7 @@ function sortShops(val) {
     const matchQ   = !activeQuery        || s.name.toLowerCase().includes(activeQuery);
     const matchCat = !activeCategory     || s.cat === activeCategory;
     const matchLoc = !activeLocation     || s.loc === activeLocation;
-    const matchRat = !activeMinRating    || (s.rating || 0) >= activeMinRating;
+    const matchRat = !activeMinRating    || Math.round(s.rating || 0) === activeMinRating;
     const matchVer = !activeVerifiedOnly || s.verified;
     return matchQ && matchCat && matchLoc && matchRat && matchVer;
   });

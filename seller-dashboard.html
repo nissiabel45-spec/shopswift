@@ -21,7 +21,7 @@
         <div class="dash-nav-shop-avatar"></div>
         <div>
           <div class="dash-nav-shop-name">Loading…</div>
-          <div class="dash-nav-shop-status">â— Active</div>
+          <div class="dash-nav-shop-status">Active</div>
         </div>
       </div>
 
@@ -1331,8 +1331,12 @@
         activeShop = { ...activeShop, ...updatedShop };
         currentLogoBase64 = null;
 
-        const nameEl = document.querySelector('.dash-nav-shop-name');
-        if (nameEl) nameEl.textContent = activeShop.name || 'My Shop';
+        const nameEl2   = document.querySelector('.dash-nav-shop-name');
+        const avatarEl2 = document.querySelector('.dash-nav-shop-avatar');
+        if (nameEl2) nameEl2.textContent = activeShop.name || 'My Shop';
+        if (avatarEl2) avatarEl2.innerHTML = activeShop.logo_url
+          ? `<img src="${activeShop.logo_url}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="${activeShop.name}">`
+          : (activeShop.emoji || '<i class="ti ti-building-store"></i>');
 
         btn.textContent = 'Saved!';
         setTimeout(() => { btn.textContent = 'Save Changes'; btn.disabled = false; }, 2000);
@@ -1397,7 +1401,9 @@
 
         const avatarEl = document.querySelector('.dash-nav-shop-avatar');
         const nameEl   = document.querySelector('.dash-nav-shop-name');
-        if (avatarEl) avatarEl.innerHTML  = activeShop.emoji || '<i class="ti ti-building-store"></i>';
+        if (avatarEl) avatarEl.innerHTML = activeShop.logo_url
+          ? `<img src="${activeShop.logo_url}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="${activeShop.name}">`
+          : (activeShop.emoji || '<i class="ti ti-building-store"></i>');
         if (nameEl)   nameEl.textContent  = activeShop.name  || 'My Shop';
 
         // Products

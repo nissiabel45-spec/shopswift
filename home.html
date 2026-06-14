@@ -66,12 +66,16 @@
     </div>
 
     <!-- -- PROMO BANNER -- -->
-    <div class="promo-banner">
-      <div>
-        <h4>Free Delivery on Orders Over 50,000 FCFA</h4>
-        <p>Shop from any of our verified stores and enjoy fast, free shipping nationwide.</p>
+    <div class="promo-banner" id="promo-banner">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div id="promo-emoji" style="font-size:2rem;flex-shrink:0;"></div>
+        <div>
+          <div id="promo-label" style="font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;opacity:0.8;margin-bottom:4px;"></div>
+          <h4 id="promo-title" style="margin:0 0 4px;">Featured Shop</h4>
+          <p id="promo-desc" style="margin:0;"></p>
+        </div>
       </div>
-      <button class="promo-btn">Learn More</button>
+      <button class="promo-btn" id="promo-btn" onclick="goToPromoShop()">Learn More</button>
     </div>
 
     <!-- -- FEATURED SHOPS -- -->
@@ -100,43 +104,6 @@
 
     const verifiedSVG = `<svg style="display:inline;vertical-align:-2px;margin-left:3px" xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="#2563eb" stroke-width="2.5"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>`;
 
-    async function renderHomeShops() {
-      const grid = document.getElementById('shops-grid');
-      grid.innerHTML = `<div style="text-align:center;padding:40px;color:#6b7280;">Loading shops...</div>`;
-
-      let shops = [];
-      try { shops = await ShopsAPI.list(); }
-      catch { shops = []; }
-
-      if (!shops.length) {
-        grid.innerHTML = `
-          <div class="empty-shops-home">
-            <span class="empty-shops-icon"></span>
-            <h3>No shops registered yet</h3>
-            <p>Be the first to open a shop on ShopSwift and reach customers across Cameroon.</p>
-            <a href="register.html" class="slide-btn" style="display:inline-block;text-decoration:none;">Open Your Shop -></a>
-          </div>`;
-        return;
-      }
-
-      grid.innerHTML = shops.slice(0, 8).map(s => `
-        <div class="shop-card">
-          <div class="shop-banner" style="background:${catBg[s.cat] || 'linear-gradient(135deg,#e0f2fe,#bfdbfe)'}">
-            <span style="font-size:32px;">${s.emoji || ''}</span>
-            <div class="shop-avatar">${s.emoji || ''}</div>
-          </div>
-          <div class="shop-info">
-            <p class="shop-name">${s.name}${s.verified ? verifiedSVG : ''}</p>
-            <p class="shop-category">${s.cat}</p>
-            <div class="shop-meta">
-              <div class="shop-rating">${s.rating > 0 ? `&#9733; ${Number(s.rating).toFixed(1)}` : '<span style="color:#9ca3af;font-size:11px;">No ratings yet</span>'}</div>
-              <span> ${s.loc}</span>
-            </div>
-          </div>
-          <button class="shop-visit-btn"
-            onclick="window.location.href='shop.html?id=${s.id}'">Visit Shop</button>
-        </div>`).join('');
-    }
 
     // -- SLIDESHOW DYNAMIC CONTENT --
     async function initSlides() {
@@ -180,9 +147,65 @@
       }
     }
 
-    initSlides();
+    let promoShopId = null;
 
-    renderHomeShops();
+    function goToPromoShop() {
+      if (promoShopId) window.location.href = 'shop.html?id=' + promoShopId;
+    }
+
+    function initPromoBanner(shops) {
+      if (!shops.length) return;
+      const pool = shops.filter(s => s.verified).length ? shops.filter(s => s.verified) : shops;
+      const shop = pool[Math.floor(Math.random() * pool.length)];
+      promoShopId = shop.id;
+
+      document.getElementById('promo-emoji').textContent  = shop.emoji ;
+      document.getElementById('promo-label').textContent  = shop.cat || 'Featured Shop';
+      document.getElementById('promo-title').textContent  = shop.name;
+      document.getElementById('promo-desc').textContent   =
+        shop.description || ('Explore our selection from ' + (shop.loc || 'Cameroon'));
+    }
+
+    async function loadHomeData() {
+      let shops = [];
+      try { shops = await ShopsAPI.list(); } catch { shops = []; }
+      initPromoBanner(shops);
+      renderHomeShopsFromList(shops);
+    }
+
+    function renderHomeShopsFromList(shops) {
+      const grid = document.getElementById('shops-grid');
+      if (!shops.length) {
+        grid.innerHTML = `
+          <div class="empty-shops-home">
+            <span class="empty-shops-icon"></span>
+            <h3>No shops registered yet</h3>
+            <p>Be the first to open a shop on ShopSwift and reach customers across Cameroon.</p>
+            <a href="register.html" class="slide-btn" style="display:inline-block;text-decoration:none;">Open Your Shop -></a>
+          </div>`;
+        return;
+      }
+      grid.innerHTML = shops.slice(0, 8).map(s => `
+        <div class="shop-card">
+          <div class="shop-banner" style="background:${catBg[s.cat] || 'linear-gradient(135deg,#e0f2fe,#bfdbfe)'}">
+            <span style="font-size:32px;">${s.emoji || ''}</span>
+            <div class="shop-avatar">${s.emoji || ''}</div>
+          </div>
+          <div class="shop-info">
+            <p class="shop-name">${s.name}${s.verified ? verifiedSVG : ''}</p>
+            <p class="shop-category">${s.cat}</p>
+            <div class="shop-meta">
+              <div class="shop-rating">${s.rating > 0 ? `&#9733; ${Number(s.rating).toFixed(1)}` : '<span style="color:#9ca3af;font-size:11px;">No ratings yet</span>'}</div>
+              <span> ${s.loc}</span>
+            </div>
+          </div>
+          <button class="shop-visit-btn"
+            onclick="window.location.href='shop.html?id=${s.id}'">Visit Shop</button>
+        </div>`).join('');
+    }
+
+    initSlides();
+    loadHomeData();
 
     // -- LOAD HEADER --
     fetch('header.html')
