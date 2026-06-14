@@ -22,10 +22,24 @@ const Auth = {
   setToken() {}
 };
 
+/* Global Realtime channel for new-message badge updates */
+let _notifChannel = null;
+
+function _subscribeToNotifs(userId) {
+  if (_notifChannel) return;
+  _notifChannel = sb.channel('notif-' + userId)
+    .on('postgres_changes', {
+      event: 'INSERT', schema: 'public', table: 'messages',
+      filter: `receiver_id=eq.${userId}`
+    }, () => refreshBadges())
+    .subscribe();
+}
+
 /* Keep cammarket_user in sync with Supabase session */
 sb.auth.onAuthStateChange(async (event, session) => {
   if (event === 'SIGNED_OUT') {
     Auth.clearUser();
+    if (_notifChannel) { _notifChannel.unsubscribe(); _notifChannel = null; }
     refreshBadges();
     return;
   }
@@ -38,6 +52,7 @@ sb.auth.onAuthStateChange(async (event, session) => {
       }
     }
     refreshBadges();
+    _subscribeToNotifs(session.user.id);
   }
 });
 

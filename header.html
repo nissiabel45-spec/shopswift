@@ -394,7 +394,7 @@
       </div>
 
       <div class="right-section">
-        <span class="icon-wrap">
+        <span class="icon-wrap" onclick="handleBellClick()" style="cursor:pointer;" title="Messages &amp; notifications">
           <img class="notifications-icon" src="assets/notifications.svg" alt="Notifications">
           <span class="hdr-badge" id="notif-count"></span>
         </span>
@@ -508,6 +508,15 @@
       }
     }
 
+    /* -- Bell icon: navigate to messages for the current role -- */
+    function handleBellClick() {
+      try {
+        const user = JSON.parse(localStorage.getItem('cammarket_user') || 'null');
+        if (!user) { window.location.href = 'project.html'; return; }
+        window.location.href = user.role === 'seller' ? 'seller-dashboard.html' : 'profile.html';
+      } catch(_) { window.location.href = 'project.html'; }
+    }
+
     /* -- Auth-aware nav button -- */
     (function updateAuthNav() {
       try {
@@ -526,6 +535,9 @@
         }
       } catch (_) {}
     })();
+
+    /* Refresh badges immediately once the header is in the DOM */
+    if (typeof refreshBadges === 'function') refreshBadges();
   </script>
 </body>
 </html>
