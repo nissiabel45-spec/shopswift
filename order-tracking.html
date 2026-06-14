@@ -182,11 +182,17 @@
 
       applyStatus(status);
 
-      /* Override pill when seller delivered but buyer hasn't confirmed */
-      if (status === 'delivered' && !confirmed) {
-        const pill = document.getElementById('status-pill');
-        pill.textContent = 'Awaiting Your Confirmation';
-        pill.className   = 'tracking-status-pill shipped';
+      if (status === 'delivered') {
+        if (!confirmed) {
+          /* Seller delivered, buyer hasn't confirmed — override pill */
+          const pill = document.getElementById('status-pill');
+          pill.textContent = 'Awaiting Your Confirmation';
+          pill.className   = 'tracking-status-pill shipped';
+        } else {
+          /* Both parties confirmed — tick the Delivered step too */
+          const deliveredEl = document.getElementById('step-delivered');
+          if (deliveredEl) { deliveredEl.classList.remove('active'); deliveredEl.classList.add('done'); }
+        }
       }
 
       /* Show / hide the confirm-receipt card */
