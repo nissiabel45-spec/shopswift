@@ -12,6 +12,7 @@ const Auth = {
   clearUser()  { localStorage.removeItem('cammarket_user'); },
   isLoggedIn() { return !!this.getUser(); },
   isSeller()   { const u = this.getUser(); return u && u.role === 'seller'; },
+  isAdmin()    { const u = this.getUser(); return u && u.role === 'admin'; },
   async logout() {
     await sb.auth.signOut();
     this.clearUser();
@@ -344,6 +345,79 @@ const OrdersAPI = {
         filter: `id=eq.${orderId}`
       }, payload => callback(payload.new))
       .subscribe();
+  }
+};
+
+/* ── AdminAPI ─────────────────────────────────────────────────────── */
+/* Dashboard data. Reads use normal RLS (shops/profiles are public; admins &
+   owners can see unapproved products). Every mutation and the reported-review
+   read go through SECURITY DEFINER RPCs gated on is_admin(). */
+const AdminAPI = {
+  /* — Overview — */
+  async stats() {
+    const { data, error } = await sb.rpc('admin_stats');
+    if (error) throw new Error(error.message);
+    return data || {};
+  },
+
+  /* — Shops & users — */
+  async allShops() {
+    const { data, error } = await sb.from('shops').select('*').order('created_at', { ascending: false });
+    if (error) throw new Error(error.message);
+    return data || [];
+  },
+  async users() {
+    const { data, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+    if (error) throw new Error(error.message);
+    return data || [];
+  },
+  async setVerified(shopId, verified) {
+    const { error } = await sb.rpc('admin_set_shop_verified', { p_shop_id: shopId, p_verified: verified });
+    if (error) throw new Error(error.message);
+  },
+  async deleteShop(shopId) {
+    const { error } = await sb.rpc('admin_delete_shop', { p_shop_id: shopId });
+    if (error) throw new Error(error.message);
+  },
+  async verifPhotoUrl(path) {
+    if (!path) return null;
+    if (/^https?:\/\//.test(path)) return path;
+    const { data, error } = await sb.storage.from('verif-photos').createSignedUrl(path, 3600);
+    if (error) return null;
+    return data?.signedUrl || null;
+  },
+
+  /* — Product approval — */
+  async pendingProducts() {
+    const { data, error } = await sb.from('products')
+      .select('*, shops(name, emoji)')
+      .eq('approved', false)
+      .order('created_at', { ascending: false });
+    if (error) throw new Error(error.message);
+    return data || [];
+  },
+  async approveProduct(productId) {
+    const { error } = await sb.rpc('admin_set_product_approved', { p_product_id: productId, p_approved: true });
+    if (error) throw new Error(error.message);
+  },
+  async rejectProduct(productId) {
+    const { error } = await sb.rpc('admin_delete_product', { p_product_id: productId });
+    if (error) throw new Error(error.message);
+  },
+
+  /* — Reported reviews — */
+  async reportedReviews() {
+    const { data, error } = await sb.rpc('admin_list_reported_reviews');
+    if (error) throw new Error(error.message);
+    return data || [];
+  },
+  async deleteReview(reviewId) {
+    const { error } = await sb.rpc('admin_delete_review', { p_review_id: reviewId });
+    if (error) throw new Error(error.message);
+  },
+  async dismissReports(reviewId) {
+    const { error } = await sb.rpc('admin_dismiss_review_reports', { p_review_id: reviewId });
+    if (error) throw new Error(error.message);
   }
 };
 

@@ -408,5 +408,14 @@
       .then(function(html){ const ph = document.getElementById('header-placeholder'); ph.appendChild(document.createRange().createContextualFragment(html)); })
       .catch(function(){});
   </script>
+
+  <!-- FOOTER (loaded from footer.html) -->
+  <div id="footer-placeholder"></div>
+  <script>
+    fetch('footer.html')
+      .then(r => r.text())
+      .then(html => { document.getElementById('footer-placeholder').appendChild(document.createRange().createContextualFragment(html)); })
+      .catch(() => {});
+  </script>
 </body>
 </html>

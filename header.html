@@ -475,6 +475,9 @@
         <!-- MY PROFILE -->
         <a class="about" href="profile.html">MY PROFILE</a>
 
+        <!-- ADMIN (shown only to admins) -->
+        <a class="about" id="admin-link" href="admin.html" style="display:none;color:#2563eb;font-weight:600;">ADMIN</a>
+
       </div>
 
       <!-- Sign In / User (right side) -->
@@ -646,6 +649,10 @@
       try {
         const user = JSON.parse(localStorage.getItem('cammarket_user') || 'null');
         const wrap = document.getElementById('nav-auth-wrap');
+        if (user && user.role === 'admin') {
+          const adminLink = document.getElementById('admin-link');
+          if (adminLink) adminLink.style.display = '';
+        }
         if (user && user.name) {
           const initials = user.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
           wrap.innerHTML = `

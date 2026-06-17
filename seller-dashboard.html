@@ -543,7 +543,8 @@
         desc:  p.description || '',
         cat:   p.cat || '',
         image: p.image_url || p.image || null,
-        video: p.video_url || null
+        video: p.video_url || null,
+        approved: p.approved
       };
     }
 
@@ -804,7 +805,14 @@
               </div>
               <div>
                 <div class="dash-product-row-name">${p.name}</div>
-                ${p.video ? `<span style="font-size:10px;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:4px;font-weight:600;">🎬 VIDEO</span>` : ''}
+                <div style="display:flex;gap:5px;align-items:center;margin-top:2px;flex-wrap:wrap;">
+                  ${p.video ? `<span style="font-size:10px;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:4px;font-weight:600;">🎬 VIDEO</span>` : ''}
+                  ${p.approved === false
+                    ? `<span title="Awaiting admin approval before it appears to buyers" style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:4px;font-weight:600;">⏳ PENDING APPROVAL</span>`
+                    : (p.approved === true
+                        ? `<span style="font-size:10px;background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:4px;font-weight:600;">● LIVE</span>`
+                        : '')}
+                </div>
               </div>
             </div>
           </td>
