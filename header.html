@@ -408,8 +408,8 @@
       </div>
 
       <div class="middle-section">
-        <input class="search-bar" type="text" placeholder="Search products, shops...">
-        <button type="button" class="search-button">Search</button>
+        <input class="search-bar" type="text" placeholder="Search products, shops..." onkeydown="if(event.key==='Enter')runSearch(this.value)">
+        <button type="button" class="search-button" onclick="runSearchFrom(this)">Search</button>
       </div>
 
       <div class="right-section">
@@ -443,8 +443,8 @@
 
     <!-- -- mobile search (visible <=480px, below row 1) -- -->
     <div class="mobile-search">
-      <input type="text" placeholder="Search...">
-      <button type="button">Search</button>
+      <input type="text" placeholder="Search..." onkeydown="if(event.key==='Enter')runSearch(this.value)">
+      <button type="button" onclick="runSearchFrom(this)">Search</button>
     </div>
 
     <!-- -- ROW 2: nav bar -- -->
@@ -458,7 +458,7 @@
         </a>
 
         <!-- BROWSE SHOPS -->
-        <a class="about" href="search and browse.html">BROWSE SHOPS</a>
+        <a class="about" href="search-and-browse.html">BROWSE SHOPS</a>
 
         <!-- CART -->
         <a class="about" href="cart.html">CART</a>
@@ -476,7 +476,7 @@
         <a class="about" href="profile.html">MY PROFILE</a>
 
         <!-- ADMIN (shown only to admins) -->
-        <a class="about" id="admin-link" href="admin.html" style="display:none;color:#2563eb;font-weight:600;">ADMIN</a>
+        <a class="about" id="admin-link" href="admin.html" style="display:none;color:#2563eb;font-weight:600;">ADMIN <span id="admin-count" style="display:none;background:#ef4444;color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:8px;padding:0 4px;align-items:center;justify-content:center;line-height:1;vertical-align:1px;"></span></a>
 
       </div>
 
@@ -644,6 +644,67 @@
       } catch(_) { window.location.href = 'project.html'; }
     }
 
+    /* -- Global search: product -> its shop (highlighted); else shop; else browse -- */
+    async function runSearch(q) {
+      q = (q || '').trim();
+      if (!q) return;
+      try {
+        if (typeof ProductsAPI !== 'undefined') {
+          const products = await ProductsAPI.list({ search: q });
+          if (products && products.length) {
+            const p = products[0];
+            window.location.href = 'shop.html?id=' + p.shop_id + '&highlight=' + p.id;
+            return;
+          }
+        }
+        if (typeof ShopsAPI !== 'undefined') {
+          const shops = await ShopsAPI.list({ search: q });
+          if (shops && shops.length) { window.location.href = 'shop.html?id=' + shops[0].id; return; }
+        }
+      } catch (_) {}
+      window.location.href = 'search-and-browse.html?q=' + encodeURIComponent(q);
+    }
+    function runSearchFrom(btn) {
+      const box = btn.closest('.middle-section, .mobile-search');
+      const input = box ? box.querySelector('input') : null;
+      runSearch(input ? input.value : '');
+    }
+
+    /* -- Admin review notifications: badge on the ADMIN link + realtime toast -- */
+    async function refreshAdminBadge() {
+      try {
+        const u = JSON.parse(localStorage.getItem('cammarket_user') || 'null');
+        if (!u || u.role !== 'admin' || typeof sb === 'undefined') return;
+        const [pp, ps] = await Promise.all([
+          sb.from('products').select('id', { count: 'exact', head: true }).eq('approved', false),
+          sb.from('shops').select('id', { count: 'exact', head: true }).eq('verified', false)
+        ]);
+        const n = (pp.count || 0) + (ps.count || 0);
+        const b = document.getElementById('admin-count');
+        if (b) { b.textContent = n; b.style.display = n > 0 ? 'inline-flex' : 'none'; }
+      } catch (_) {}
+    }
+    let _adminCh = null;
+    function subscribeAdminNotifs() {
+      if (_adminCh || typeof sb === 'undefined') return;
+      _adminCh = sb.channel('admin-review-notifs')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'products' },
+            () => { refreshAdminBadge(); adminToast('🛍️ New product submitted — tap to review'); })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'shops' },
+            () => { refreshAdminBadge(); adminToast('🏪 New shop created — tap to review'); })
+        .subscribe();
+    }
+    function adminToast(msg) {
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:9999;background:#0f172a;color:#fff;' +
+        'padding:13px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;' +
+        'font-family:inherit;cursor:pointer;max-width:300px;';
+      t.onclick = () => { window.location.href = 'admin.html'; };
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 6000);
+    }
+
     /* -- Auth-aware nav button -- */
     (function updateAuthNav() {
       try {
@@ -652,6 +713,8 @@
         if (user && user.role === 'admin') {
           const adminLink = document.getElementById('admin-link');
           if (adminLink) adminLink.style.display = '';
+          refreshAdminBadge();
+          subscribeAdminNotifs();
         }
         if (user && user.name) {
           const initials = user.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();

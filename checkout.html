@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Checkout — ShopSwift</title>
   <link rel="stylesheet" href="assets/edit.css">
+  <link rel="stylesheet" href="assets/design-system.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <script src="assets/motion.js"></script>
 </head>
 <body class="checkout-page">
 
@@ -305,6 +307,23 @@
         localStorage.setItem('cammarket_last_order',    result.ref || result.id);
         localStorage.setItem('cammarket_last_order_id', result.id);
 
+        /* ── Mobile Money payment (MeSomb escrow) ── */
+        if (selectedPayment === 'mtn' || selectedPayment === 'orange') {
+          const service = selectedPayment === 'mtn' ? 'MTN' : 'ORANGE';
+          const momoNum = document.getElementById(selectedPayment === 'mtn' ? 'mtn-number' : 'orange-number')
+                            .value.replace(/\s+/g, '');
+          btn.textContent = 'Check your phone — approve the payment…';
+          try {
+            await PaymentAPI.initiate(result.id, total, momoNum, service);
+          } catch (payErr) {
+            alert('Your order was created (ref ' + (result.ref || result.id) + ') but the ' +
+                  (service === 'MTN' ? 'MTN MoMo' : 'Orange Money') + ' payment did not go through:\n\n' +
+                  payErr.message + '\n\nYou can retry payment from Track Order.');
+            window.location.href = 'order-tracking.html';
+            return;
+          }
+        }
+
         document.getElementById('order-ref').textContent = result.ref || result.id;
         document.getElementById('order-success-overlay').style.display = 'flex';
       } catch (err) {
@@ -319,6 +338,19 @@
     }
 
     init();
+
+    /* Preselect payment method when arriving from the cart (?pay=mtn|orange|cod) */
+    (function () {
+      const pay = new URLSearchParams(location.search).get('pay');
+      if (pay && ['mtn', 'orange', 'cod'].includes(pay)) {
+        selectPayment(pay);
+        const focusId = pay === 'mtn' ? 'mtn-number' : pay === 'orange' ? 'orange-number' : null;
+        setTimeout(() => {
+          document.getElementById('pay-' + pay)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (focusId) document.getElementById(focusId)?.focus();
+        }, 300);
+      }
+    })();
   </script>
 
   <script>

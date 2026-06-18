@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cart — ShopSwift</title>
   <link rel="stylesheet" href="assets/edit.css">
+  <link rel="stylesheet" href="assets/design-system.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <script src="assets/motion.js"></script>
 </head>
 <body class="cart-page">
 
@@ -50,7 +52,7 @@
         </div>
 
         <a href="checkout.html" class="checkout-btn" id="checkout-btn">Proceed to Checkout</a>
-        <a href="search and browse.html" class="continue-shopping"><i class="ti ti-arrow-left"></i> Continue Shopping</a>
+        <a href="search-and-browse.html" class="continue-shopping"><i class="ti ti-arrow-left"></i> Continue Shopping</a>
 
         <div class="delivery-note">
           Delivery fees are calculated based on your location at checkout.
@@ -62,9 +64,9 @@
       <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,0.07);padding:1.25rem;margin-top:1rem;">
         <div style="font-size:12px;font-weight:600;color:#6b7280;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">We Accept</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <div style="padding:6px 14px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;font-weight:600;color:#374151;">MTN MoMo</div>
-          <div style="padding:6px 14px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;font-weight:600;color:#374151;">Orange Money</div>
-          <div style="padding:6px 14px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;font-weight:600;color:#374151;">Cash on Delivery</div>
+          <div onclick="payWith('mtn')" title="Pay with MTN Mobile Money" style="padding:6px 14px;border:1.5px solid #fde68a;background:#fffbeb;border-radius:8px;font-size:13px;font-weight:600;color:#a16207;cursor:pointer;transition:transform .15s,box-shadow .15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(0,0,0,.1)'" onmouseout="this.style.transform='';this.style.boxShadow=''">MTN MoMo →</div>
+          <div onclick="payWith('orange')" title="Pay with Orange Money" style="padding:6px 14px;border:1.5px solid #fed7aa;background:#fff7ed;border-radius:8px;font-size:13px;font-weight:600;color:#c2410c;cursor:pointer;transition:transform .15s,box-shadow .15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(0,0,0,.1)'" onmouseout="this.style.transform='';this.style.boxShadow=''">Orange Money →</div>
+          <div onclick="payWith('cod')" title="Pay on delivery" style="padding:6px 14px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;transition:transform .15s,box-shadow .15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(0,0,0,.1)'" onmouseout="this.style.transform='';this.style.boxShadow=''">Cash on Delivery →</div>
         </div>
       </div>
     </div>
@@ -106,7 +108,7 @@
             <div class="cart-empty-icon"><i class="ti ti-shopping-cart" style="font-size:2.5rem;"></i></div>
             <h3>Your cart is empty</h3>
             <p>Browse our shops and add items to get started.</p>
-            <a href="search and browse.html" style="display:inline-block;margin-top:16px;padding:12px 28px;background:#2563eb;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px;">Browse Shops</a>
+            <a href="search-and-browse.html" style="display:inline-block;margin-top:16px;padding:12px 28px;background:#2563eb;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px;">Browse Shops</a>
           </div>`;
         document.getElementById('cart-heading').textContent = 'Your Items (0)';
         checkoutBtn.style.opacity = '0.5';
@@ -177,6 +179,16 @@
         await CartAPI.clear();
         renderCart();
       } catch (err) { alert(err.message); }
+    }
+
+    // Clicking a "We Accept" badge → go to checkout with that method preselected
+    function payWith(method) {
+      if (!Auth.isLoggedIn()) {
+        if (typeof showSigninPrompt === 'function') showSigninPrompt('Sign in to check out');
+        else window.location.href = 'project.html?redirect=' + encodeURIComponent('checkout.html?pay=' + method);
+        return;
+      }
+      window.location.href = 'checkout.html?pay=' + method;
     }
 
     renderCart();

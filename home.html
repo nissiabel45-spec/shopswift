@@ -1,10 +1,71 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>E-Commerce Website</title>
+  <title>ShopSwift — Online shopping made fast &amp; easy</title>
   <link rel="stylesheet" href="assets/edit.css">
+  <link rel="stylesheet" href="assets/design-system.css">
+  <script src="assets/motion.js"></script>
+  <style>
+    /* ---- Home-specific layout (built on design-system tokens) ---- */
+    .home-hero { background:
+        radial-gradient(1100px 500px at 88% -10%, var(--blue-100), transparent 60%),
+        radial-gradient(700px 380px at -5% 10%, #eef4ff, transparent 55%);
+      overflow:hidden; }
+    .home-hero .ds-grid { gap:clamp(28px,4vw,56px); }
+    .hero-copy .display-1 .grad {
+      background:linear-gradient(120deg,var(--blue-600),var(--blue-400));
+      -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .hero-cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; }
+    .hero-stats { display:flex; gap:28px; flex-wrap:wrap; margin-top:36px; }
+    .hero-stats .num { font-family:var(--font-display); font-weight:800; font-size:var(--fs-2xl); color:var(--text); line-height:1; }
+    .hero-stats .lbl { font-size:var(--fs-sm); color:var(--text-muted); margin-top:4px; }
+    .hero-visual { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .hero-tile { border-radius:var(--r-lg); min-height:120px; box-shadow:var(--shadow-md);
+      display:flex; align-items:flex-end; padding:16px; color:#fff; font-family:var(--font-display);
+      font-weight:700; font-size:var(--fs-sm); }
+    .hero-tile:nth-child(1){ background:linear-gradient(135deg,#f59e0b,#f97316); }
+    .hero-tile:nth-child(2){ background:linear-gradient(135deg,#2563eb,#1d4ed8); transform:translateY(20px); }
+    .hero-tile:nth-child(3){ background:linear-gradient(135deg,#ec4899,#db2777); transform:translateY(20px); }
+    .hero-tile:nth-child(4){ background:linear-gradient(135deg,#16a34a,#059669); }
+
+    .cat-grid { grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); }
+    .cat-tile { display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:var(--r-lg);
+      border:1px solid var(--border); background:var(--surface); text-decoration:none; color:var(--text);
+      box-shadow:var(--shadow-xs); transition:transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+    .cat-tile:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); border-color:var(--blue-200); }
+    .cat-ic { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:#fff; }
+    .cat-tile .nm { font-family:var(--font-display); font-weight:600; font-size:var(--fs-base); }
+    .cat-tile .sub { font-size:var(--fs-xs); color:var(--text-muted); }
+
+    .how-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg);
+      padding:30px; box-shadow:var(--shadow-sm); }
+    .how-ic { width:54px; height:54px; border-radius:14px; background:var(--color-primary-soft);
+      color:var(--color-primary); display:flex; align-items:center; justify-content:center; margin-bottom:18px; }
+    .how-card h3 { font-family:var(--font-display); font-size:var(--fs-lg); margin:0 0 8px; }
+    .how-card p { color:var(--text-muted); font-size:var(--fs-sm); line-height:1.65; margin:0; }
+
+    .home-trust { background:#0f172a; color:#fff; }
+    .home-trust .num { font-family:var(--font-display); font-weight:800; font-size:clamp(2rem,4vw,var(--fs-3xl)); color:#fff; line-height:1; }
+    .home-trust .lbl { font-size:var(--fs-sm); color:#94a3b8; margin-top:8px; }
+    .home-trust .ds-grid > div { text-align:center; }
+
+    .home-promo-wrap .promo-banner { margin:0; }
+
+    /* dynamic shop cards: CSS stagger entrance (no JS dependency) */
+    @keyframes ds-fade-up { from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none} }
+    #shops-grid .shop-card { animation:ds-fade-up .5s var(--ease) both; }
+    #shops-grid .shop-card:nth-child(2){animation-delay:.05s}
+    #shops-grid .shop-card:nth-child(3){animation-delay:.1s}
+    #shops-grid .shop-card:nth-child(4){animation-delay:.15s}
+    #shops-grid .shop-card:nth-child(5){animation-delay:.2s}
+    #shops-grid .shop-card:nth-child(6){animation-delay:.25s}
+    #shops-grid .shop-card:nth-child(7){animation-delay:.3s}
+    #shops-grid .shop-card:nth-child(8){animation-delay:.35s}
+    @media (prefers-reduced-motion: reduce){ #shops-grid .shop-card{ animation:none; } .hero-tile{ transform:none !important; } }
+    @media (max-width:860px){ .hero-visual{ display:none; } }
+  </style>
 </head>
 
 <body>
@@ -12,79 +73,164 @@
   <!-- -- HEADER (loaded from header.html) -- -->
   <div id="header-placeholder"></div>
 
-  <!-- ======================================
-       HOME PAGE CONTENT
-  ====================================== -->
   <main class="page-content">
 
-    <!-- -- HERO SLIDESHOW -- -->
-    <div class="slideshow" id="slideshow">
-
-      <div class="slide active" data-slide="0">
-        <div class="slide-bg"><span class="slide-emoji"></span></div>
-        <div class="slide-content">
-          <div class="slide-badge">New Arrivals</div>
-          <h2>Summer Collection 2026</h2>
-          <p>Discover the latest trends in fashion &amp; lifestyle curated just for you.</p>
-          <a href="search and browse.html" class="slide-btn">Shop Now</a>
+    <!-- ===================== HERO ===================== -->
+    <section class="home-hero ds-section">
+      <div class="ds-container ds-grid thirds">
+        <div class="hero-copy" data-reveal>
+          <span class="eyebrow">Cameroon’s online marketplace</span>
+          <h1 class="display-1" style="margin-top:14px;">Shop local.<br><span class="grad">Buy with confidence.</span></h1>
+          <p class="lede" style="margin-top:18px;max-width:48ch;">
+            Discover verified shops across Cameroon — fashion, food, electronics, crafts and more.
+            Pay securely with Mobile Money and track every order in real time.</p>
+          <div class="hero-cta">
+            <a class="ds-btn lg" href="search-and-browse.html">Browse shops</a>
+            <a class="ds-btn ghost lg" href="register.html">Open your shop</a>
+          </div>
+          <div class="hero-stats" data-stagger>
+            <div><div class="num" id="stat-shops">120+</div><div class="lbl">Active shops</div></div>
+            <div><div class="num" id="stat-products">1,400+</div><div class="lbl">Products listed</div></div>
+            <div><div class="num">15</div><div class="lbl">Cities served</div></div>
+          </div>
+        </div>
+        <div class="hero-visual ds-float" data-reveal aria-hidden="true">
+          <div class="hero-tile">Fashion</div>
+          <div class="hero-tile">Electronics</div>
+          <div class="hero-tile">Food</div>
+          <div class="hero-tile">Crafts</div>
         </div>
       </div>
+    </section>
 
-      <div class="slide" data-slide="1">
-        <div class="slide-bg"><span class="slide-emoji"></span></div>
-        <div class="slide-content">
-          <div class="slide-badge">Flash Sale</div>
-          <h2>Up to 60% Off Electronics</h2>
-          <p>Top brands, unbeatable prices. Limited stock - grab yours today.</p>
-          <a href="search and browse.html" class="slide-btn">View Deals</a>
+    <!-- ===================== CATEGORIES ===================== -->
+    <section class="ds-section tight">
+      <div class="ds-container">
+        <div class="section-head row">
+          <div><span class="eyebrow">Explore</span><h2 class="heading" style="margin-top:6px;">Shop by category</h2></div>
+          <a class="ds-btn ghost" href="search-and-browse.html">View all</a>
+        </div>
+        <div class="ds-grid cat-grid" data-stagger id="cat-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== FEATURED CAROUSEL ===================== -->
+    <section class="ds-section tight">
+      <div class="ds-container">
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">Featured this week</span>
+          <h2 class="heading" style="margin-top:6px;">Fresh picks from our shops</h2>
+        </div>
+        <div class="slideshow" id="slideshow" data-reveal>
+          <div class="slide active" data-slide="0">
+            <div class="slide-bg"><span class="slide-emoji"></span></div>
+            <div class="slide-content">
+              <div class="slide-badge">New Arrivals</div>
+              <h2>Summer Collection 2026</h2>
+              <p>Discover the latest trends in fashion &amp; lifestyle curated just for you.</p>
+              <a href="search-and-browse.html" class="slide-btn">Shop Now</a>
+            </div>
+          </div>
+          <div class="slide" data-slide="1">
+            <div class="slide-bg"><span class="slide-emoji"></span></div>
+            <div class="slide-content">
+              <div class="slide-badge">Flash Sale</div>
+              <h2>Up to 60% Off Electronics</h2>
+              <p>Top brands, unbeatable prices. Limited stock - grab yours today.</p>
+              <a href="search-and-browse.html" class="slide-btn">View Deals</a>
+            </div>
+          </div>
+          <div class="slide" data-slide="2">
+            <div class="slide-bg"><span class="slide-emoji"></span></div>
+            <div class="slide-content">
+              <div class="slide-badge">Featured</div>
+              <h2>Refresh Your Home</h2>
+              <p>Stylish furniture and decor to transform every room in your house.</p>
+              <a href="search-and-browse.html" class="slide-btn">Explore</a>
+            </div>
+          </div>
+          <div class="slide" data-slide="3">
+            <div class="slide-bg"><span class="slide-emoji"></span></div>
+            <div class="slide-content">
+              <div class="slide-badge">Trending</div>
+              <h2>Sports &amp; Outdoor Gear</h2>
+              <p>Level up your game with premium equipment from top-rated shops.</p>
+              <a href="search-and-browse.html" class="slide-btn">Get Active</a>
+            </div>
+          </div>
+          <button class="slide-arrow prev" id="slidePrev">&#8249;</button>
+          <button class="slide-arrow next" id="slideNext">&#8250;</button>
+          <div class="slide-dots" id="slideDots"></div>
         </div>
       </div>
+    </section>
 
-      <div class="slide" data-slide="2">
-        <div class="slide-bg"><span class="slide-emoji"></span></div>
-        <div class="slide-content">
-          <div class="slide-badge">Featured</div>
-          <h2>Refresh Your Home</h2>
-          <p>Stylish furniture and decor to transform every room in your house.</p>
-          <a href="search and browse.html" class="slide-btn">Explore</a>
+    <!-- ===================== PROMO BANNER ===================== -->
+    <section class="ds-section tight home-promo-wrap">
+      <div class="ds-container" data-reveal>
+        <div class="promo-banner" id="promo-banner">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div id="promo-emoji" style="font-size:2rem;flex-shrink:0;"></div>
+            <div>
+              <div id="promo-label" style="font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;opacity:0.8;margin-bottom:4px;"></div>
+              <h4 id="promo-title" style="margin:0 0 4px;">Featured Shop</h4>
+              <p id="promo-desc" style="margin:0;"></p>
+            </div>
+          </div>
+          <button class="promo-btn" id="promo-btn" onclick="goToPromoShop()">Learn More</button>
         </div>
       </div>
+    </section>
 
-      <div class="slide" data-slide="3">
-        <div class="slide-bg"><span class="slide-emoji"></span></div>
-        <div class="slide-content">
-          <div class="slide-badge">Trending</div>
-          <h2>Sports &amp; Outdoor Gear</h2>
-          <p>Level up your game with premium equipment from top-rated shops.</p>
-          <a href="search and browse.html" class="slide-btn">Get Active</a>
+    <!-- ===================== FEATURED SHOPS ===================== -->
+    <section class="ds-section tight">
+      <div class="ds-container">
+        <div class="section-head row">
+          <div><span class="eyebrow">Hand-picked</span><h2 class="heading" style="margin-top:6px;">Featured shops</h2></div>
+          <a class="ds-btn ghost" href="search-and-browse.html">View all shops</a>
+        </div>
+        <div class="shops-grid" id="shops-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== HOW IT WORKS ===================== -->
+    <section class="ds-section">
+      <div class="ds-container">
+        <div class="section-head" style="text-align:center;align-items:center;" data-reveal>
+          <span class="eyebrow">Simple &amp; safe</span>
+          <h2 class="heading" style="margin-top:6px;">How ShopSwift works</h2>
+          <p class="lede" style="max-width:54ch;margin:6px auto 0;">From browse to delivery, every step is built around trust.</p>
+        </div>
+        <div class="ds-grid cols-3" data-stagger>
+          <div class="how-card">
+            <div class="how-ic"><svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+            <h3>Browse verified shops</h3>
+            <p>Explore real Cameroonian businesses, each with ratings, reviews and a verified badge so you know who you’re buying from.</p>
+          </div>
+          <div class="how-card">
+            <div class="how-ic"><svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/></svg></div>
+            <h3>Pay with Mobile Money</h3>
+            <p>Check out with MTN MoMo, Orange Money or cash on delivery. Funds are held safely in escrow until you receive your order.</p>
+          </div>
+          <div class="how-card">
+            <div class="how-ic"><svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></svg></div>
+            <h3>Track to your door</h3>
+            <p>Follow your order in real time as the seller confirms, ships and delivers — then confirm receipt to release payment.</p>
+          </div>
         </div>
       </div>
+    </section>
 
-      <button class="slide-arrow prev" id="slidePrev">&#8249;</button>
-      <button class="slide-arrow next" id="slideNext">&#8250;</button>
-      <div class="slide-dots" id="slideDots"></div>
-    </div>
-
-    <!-- -- PROMO BANNER -- -->
-    <div class="promo-banner" id="promo-banner">
-      <div style="display:flex;align-items:center;gap:14px;">
-        <div id="promo-emoji" style="font-size:2rem;flex-shrink:0;"></div>
-        <div>
-          <div id="promo-label" style="font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;opacity:0.8;margin-bottom:4px;"></div>
-          <h4 id="promo-title" style="margin:0 0 4px;">Featured Shop</h4>
-          <p id="promo-desc" style="margin:0;"></p>
-        </div>
+    <!-- ===================== TRUST / STATS BAND ===================== -->
+    <section class="home-trust ds-section">
+      <div class="ds-container ds-grid cols-4" data-stagger>
+        <div><div class="num">100%</div><div class="lbl">Mobile-Money ready</div></div>
+        <div><div class="num">Escrow</div><div class="lbl">Buyer protection</div></div>
+        <div><div class="num">Real-time</div><div class="lbl">Order tracking</div></div>
+        <div><div class="num">15 cities</div><div class="lbl">Nationwide reach</div></div>
       </div>
-      <button class="promo-btn" id="promo-btn" onclick="goToPromoShop()">Learn More</button>
-    </div>
+    </section>
 
-    <!-- -- FEATURED SHOPS -- -->
-    <div class="section-title">
-      <h3>Featured Shops</h3>
-      <a href="search and browse.html">View all -></a>
-    </div>
-
-    <div class="shops-grid" id="shops-grid"></div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -101,74 +247,73 @@
       "Beauty & Health":    "linear-gradient(135deg,#fff1f2,#fecdd3)",
       "Home & Garden":      "linear-gradient(135deg,#fef9c3,#fef08a)"
     };
+    const catSolid = {
+      "Food & Drinks":"#f59e0b","Fashion & Clothing":"#ec4899","Electronics":"#7c3aed",
+      "Crafts & Art":"#0ea5e9","Services":"#2563eb","Agriculture":"#16a34a",
+      "Beauty & Health":"#e11d48","Home & Garden":"#ca8a04"
+    };
 
     const verifiedSVG = `<svg style="display:inline;vertical-align:-2px;margin-left:3px" xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="#2563eb" stroke-width="2.5"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>`;
 
+    // -- CATEGORY TILES (static, populated) --
+    (function renderCategories() {
+      const tagSvg = '<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor" stroke="none"/></svg>';
+      const grid = document.getElementById('cat-grid');
+      grid.innerHTML = Object.keys(catSolid).map(cat => `
+        <a class="cat-tile" href="search-and-browse.html">
+          <span class="cat-ic" style="background:${catSolid[cat]}">${tagSvg}</span>
+          <span class="nm">${cat}</span>
+          <span class="sub">Explore shops</span>
+        </a>`).join('');
+    })();
 
     // -- SLIDESHOW DYNAMIC CONTENT --
     async function initSlides() {
       let shops = [];
       try { shops = await ShopsAPI.list(); } catch { return; }
       if (!shops.length) return;
-
-      // Fisher-Yates shuffle
-      for (let i = shops.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shops[i], shops[j]] = [shops[j], shops[i]];
-      }
-
+      for (let i = shops.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shops[i], shops[j]] = [shops[j], shops[i]]; }
       const slideEls = document.querySelectorAll('.slide');
       const pool = shops.slice(0, slideEls.length);
-
       for (let i = 0; i < pool.length; i++) {
         const shop = pool[i];
         let products = [];
         try { products = await ShopsAPI.products(shop.id); } catch {}
         if (!products.length) continue;
-
         const product = products[Math.floor(Math.random() * products.length)];
         const slide = slideEls[i];
-
-        // Big decorative emoji in background
+        const slideBg = slide.querySelector('.slide-bg');
         const emojiEl = slide.querySelector('.slide-emoji');
-        if (emojiEl) emojiEl.textContent = product.emoji || shop.emoji || '';
-
-        const badge = slide.querySelector('.slide-badge');
-        if (badge) badge.textContent = shop.cat || 'Featured';
-
-        const h2 = slide.querySelector('h2');
-        if (h2) h2.textContent = product.name;
-
+        if (product.image_url && slideBg) {
+          slideBg.style.background = `linear-gradient(rgba(0,0,0,0.38),rgba(0,0,0,0.38)), url('${product.image_url}') center/cover no-repeat`;
+          if (emojiEl) emojiEl.style.display = 'none';
+        } else if (emojiEl) { emojiEl.textContent = product.emoji || shop.emoji || ''; }
+        const badge = slide.querySelector('.slide-badge'); if (badge) badge.textContent = shop.cat || 'Featured';
+        const h2 = slide.querySelector('h2'); if (h2) h2.textContent = product.name;
         const p = slide.querySelector('p');
-        if (p) {
-          const price = product.price ? product.price.toLocaleString() + ' FCFA' : '';
-          p.textContent = 'From ' + shop.name + (price ? ' - ' + price : '');
-        }
+        if (p) { const price = product.price ? product.price.toLocaleString() + ' FCFA' : ''; p.textContent = 'From ' + shop.name + (price ? ' - ' + price : ''); }
       }
     }
 
     let promoShopId = null;
-
-    function goToPromoShop() {
-      if (promoShopId) window.location.href = 'shop.html?id=' + promoShopId;
-    }
+    function goToPromoShop() { if (promoShopId) window.location.href = 'shop.html?id=' + promoShopId; }
 
     function initPromoBanner(shops) {
       if (!shops.length) return;
       const pool = shops.filter(s => s.verified).length ? shops.filter(s => s.verified) : shops;
       const shop = pool[Math.floor(Math.random() * pool.length)];
       promoShopId = shop.id;
-
-      document.getElementById('promo-emoji').textContent  = shop.emoji ;
-      document.getElementById('promo-label').textContent  = shop.cat || 'Featured Shop';
-      document.getElementById('promo-title').textContent  = shop.name;
-      document.getElementById('promo-desc').textContent   =
-        shop.description || ('Explore our selection from ' + (shop.loc || 'Cameroon'));
+      document.getElementById('promo-emoji').textContent = shop.emoji;
+      document.getElementById('promo-label').textContent = shop.cat || 'Featured Shop';
+      document.getElementById('promo-title').textContent = shop.name;
+      document.getElementById('promo-desc').textContent = shop.description || ('Explore our selection from ' + (shop.loc || 'Cameroon'));
     }
 
     async function loadHomeData() {
       let shops = [];
       try { shops = await ShopsAPI.list(); } catch { shops = []; }
+      // live stat counts
+      if (shops.length) document.getElementById('stat-shops').textContent = shops.length + (shops.length >= 10 ? '+' : '');
       initPromoBanner(shops);
       renderHomeShopsFromList(shops);
     }
@@ -181,7 +326,7 @@
             <span class="empty-shops-icon"></span>
             <h3>No shops registered yet</h3>
             <p>Be the first to open a shop on ShopSwift and reach customers across Cameroon.</p>
-            <a href="register.html" class="slide-btn" style="display:inline-block;text-decoration:none;">Open Your Shop -></a>
+            <a href="register.html" class="ds-btn" style="text-decoration:none;">Open Your Shop →</a>
           </div>`;
         return;
       }
@@ -189,7 +334,9 @@
         <div class="shop-card">
           <div class="shop-banner" style="background:${catBg[s.cat] || 'linear-gradient(135deg,#e0f2fe,#bfdbfe)'}">
             <span style="font-size:32px;">${s.emoji || ''}</span>
-            <div class="shop-avatar">${s.emoji || ''}</div>
+            <div class="shop-avatar"${s.logo_url ? ' style="overflow:hidden;"' : ''}>${s.logo_url
+              ? `<img src="${s.logo_url}" alt="${s.name}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;">`
+              : (s.emoji || '')}</div>
           </div>
           <div class="shop-info">
             <p class="shop-name">${s.name}${s.verified ? verifiedSVG : ''}</p>
@@ -199,8 +346,7 @@
               <span> ${s.loc}</span>
             </div>
           </div>
-          <button class="shop-visit-btn"
-            onclick="window.location.href='shop.html?id=${s.id}'">Visit Shop</button>
+          <button class="shop-visit-btn" onclick="window.location.href='shop.html?id=${s.id}'">Visit Shop</button>
         </div>`).join('');
     }
 
@@ -210,23 +356,19 @@
     // -- LOAD HEADER --
     fetch('header.html')
       .then(r => r.text())
-      .then(html => {
-        const ph = document.getElementById('header-placeholder'); ph.appendChild(document.createRange().createContextualFragment(html));
-      })
+      .then(html => { document.getElementById('header-placeholder').appendChild(document.createRange().createContextualFragment(html)); })
       .catch(() => console.warn('header.html could not be loaded.'));
 
-    // -- SLIDESHOW --
+    // -- SLIDESHOW CONTROLS --
     const slides = document.querySelectorAll('.slide');
     const dotsContainer = document.getElementById('slideDots');
     let current = 0, timer;
-
     slides.forEach((_, i) => {
       const dot = document.createElement('button');
       dot.className = 'dot' + (i === 0 ? ' active' : '');
       dot.addEventListener('click', () => goTo(i));
       dotsContainer.appendChild(dot);
     });
-
     function goTo(n) {
       slides[current].classList.remove('active');
       dotsContainer.children[current].classList.remove('active');
@@ -235,12 +377,7 @@
       dotsContainer.children[current].classList.add('active');
       resetTimer();
     }
-
-    function resetTimer() {
-      clearInterval(timer);
-      timer = setInterval(() => goTo(current + 1), 5000);
-    }
-
+    function resetTimer() { clearInterval(timer); timer = setInterval(() => goTo(current + 1), 5000); }
     document.getElementById('slideNext').addEventListener('click', () => goTo(current + 1));
     document.getElementById('slidePrev').addEventListener('click', () => goTo(current - 1));
     resetTimer();
@@ -256,4 +393,3 @@
   </script>
 </body>
 </html>
-

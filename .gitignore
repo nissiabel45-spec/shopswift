@@ -33,3 +33,14 @@ nodemon-debug.log*
 # ── Misc temp files ───────────────────────────────────────────────────
 *.tmp
 *.temp
+~$*
+
+# ── Vercel ────────────────────────────────────────────────────────────
+.vercel
+*.code-workspace
+
+# ── Unused / large files not needed for deployment ────────────────────
+docs/
+legacy/
+backend/
+assets/Copilot_*.png

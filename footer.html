@@ -1,126 +1,200 @@
 <!-- ===========================================================
      ShopSwift site footer (loaded as a partial, like header.html)
+     Self-contained styles (scoped .ssf) so it renders on any page.
      =========================================================== -->
 <style>
-  .ss-footer { background:#fff; border-top:1px solid #e5e7eb; color:#1c1c1c;
-    font-family: Roboto, Arial, sans-serif; margin-top:64px; }
-  .ss-footer-cols { max-width:1200px; margin:0 auto; padding:52px 32px 40px;
-    display:grid; grid-template-columns:repeat(4,1fr); gap:32px; }
-  .ss-footer h4 { font-size:12px; letter-spacing:1.2px; text-transform:uppercase;
-    color:#6b7280; font-weight:600; margin:0 0 20px; }
-  .ss-footer ul { list-style:none; margin:0; padding:0; }
-  .ss-footer li { margin-bottom:15px; }
-  .ss-footer a { color:#1c1c1c; text-decoration:none; font-size:14px; line-height:1.5;
-    transition:color .15s; }
-  .ss-footer a:hover { color:#2563eb; text-decoration:underline; }
-  .ss-footer .ss-foot-lead { font-size:14px; color:#374151; line-height:1.7; margin:0 0 16px; }
-  .ss-footer .ss-foot-lead a { text-decoration:underline; }
-  .ss-contact-row { display:flex; align-items:center; gap:9px; font-size:14px; color:#1c1c1c; }
-  .ss-contact-row svg { flex-shrink:0; color:#6b7280; }
-  .ss-wa-btn { display:inline-flex; align-items:center; gap:8px; margin-top:4px;
-    background:#25D366; color:#fff !important; padding:9px 16px; border-radius:24px;
-    font-size:13px; font-weight:600; text-decoration:none !important; }
-  .ss-wa-btn:hover { background:#1ebe57; }
-  .ss-wa-btn svg { fill:#fff; }
-
-  .ss-footer-bottom { border-top:1px solid #e5e7eb; max-width:1200px; margin:0 auto;
-    padding:22px 32px; display:flex; align-items:center; justify-content:space-between;
-    flex-wrap:wrap; gap:14px; }
-  .ss-region { display:inline-flex; align-items:center; gap:8px; font-size:13px;
-    color:#1c1c1c; text-decoration:underline; }
-  .ss-region svg { color:#6b7280; }
-  .ss-footer-bottom-links { display:flex; gap:28px; flex-wrap:wrap; }
-  .ss-footer-bottom-links a { font-size:13px; color:#374151; }
-  .ss-footer-brand { text-align:center; padding:14px 0 36px; }
-  .ss-footer-brand span { font-size:22px; font-weight:800; letter-spacing:3px; color:#1c1c1c; }
-  .ss-footer-copy { text-align:center; font-size:12px; color:#9ca3af; padding-bottom:28px; }
-
-  @media (max-width:768px) {
-    .ss-footer-cols { grid-template-columns:repeat(2,1fr); gap:28px; padding:40px 24px 30px; }
-    .ss-footer-bottom { justify-content:center; text-align:center; }
+  .ssf {
+    --p:#2563eb; --p-700:#1d4ed8; --ink:#0f172a; --mut:#5b6675; --line:#e7ebf0;
+    font-family:'Nunito Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color:var(--ink); margin-top:80px;
   }
-  @media (max-width:480px) {
-    .ss-footer-cols { grid-template-columns:1fr; }
-    .ss-footer-bottom-links { gap:18px; justify-content:center; }
-  }
+  .ssf h4 { font-family:'Rubik', system-ui, sans-serif; font-size:13px; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--mut); font-weight:600; margin:0 0 18px; }
+  .ssf a { color:#334155; text-decoration:none; font-size:14.5px; line-height:1.5; transition:color .2s, transform .2s; }
+  .ssf a:hover { color:var(--p); }
+  .ssf ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:13px; }
+
+  /* CTA / newsletter band */
+  .ssf-cta { background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 60%,#1e3a8a 100%);
+    color:#fff; position:relative; overflow:hidden; }
+  .ssf-cta-inner { max-width:1200px; margin:0 auto; padding:clamp(40px,6vw,72px) clamp(20px,4vw,32px);
+    display:grid; grid-template-columns:1.2fr 1fr; gap:40px; align-items:center; position:relative; z-index:1; }
+  .ssf-cta h3 { font-family:'Rubik', system-ui, sans-serif; font-weight:800; font-size:clamp(1.7rem,3.2vw,2.4rem);
+    line-height:1.15; letter-spacing:-.02em; margin:0 0 12px; }
+  .ssf-cta p { font-size:16px; line-height:1.6; margin:0; color:rgba(255,255,255,.86); max-width:46ch; }
+  .ssf-news { display:flex; gap:10px; flex-wrap:wrap; }
+  .ssf-news input { flex:1; min-width:200px; border:none; border-radius:999px; padding:15px 20px;
+    font-size:15px; font-family:inherit; outline:none; }
+  .ssf-news button { border:none; border-radius:999px; padding:15px 28px; background:#0f172a; color:#fff;
+    font-family:'Rubik', sans-serif; font-weight:600; font-size:15px; cursor:pointer; transition:transform .2s, background .2s; }
+  .ssf-news button:hover { transform:translateY(-2px); background:#000; }
+  .ssf-cta-blob { position:absolute; border-radius:50%; background:rgba(255,255,255,.08); pointer-events:none; }
+  .ssf-cta-blob.a { width:320px; height:320px; top:-120px; right:-60px; }
+  .ssf-cta-blob.b { width:200px; height:200px; bottom:-110px; left:30%; }
+
+  /* main columns */
+  .ssf-main { background:#fff; border-top:1px solid var(--line); }
+  .ssf-cols { max-width:1200px; margin:0 auto; padding:clamp(48px,6vw,72px) clamp(20px,4vw,32px) 48px;
+    display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr 1.2fr; gap:40px; }
+  .ssf-brand-logo { font-family:'Rubik', sans-serif; font-weight:800; font-size:24px; letter-spacing:-.01em; color:var(--ink); margin:0 0 14px; }
+  .ssf-brand-logo b { color:var(--p); }
+  .ssf-brand p { font-size:14.5px; line-height:1.7; color:var(--mut); margin:0 0 20px; max-width:34ch; }
+  .ssf-social { display:flex; gap:10px; }
+  .ssf-social a { width:40px; height:40px; border-radius:50%; background:#f1f5f9; display:flex;
+    align-items:center; justify-content:center; color:#475569; transition:transform .2s, background .2s, color .2s; }
+  .ssf-social a:hover { transform:translateY(-3px); background:var(--p); color:#fff; }
+  .ssf-social svg { width:18px; height:18px; }
+
+  .ssf-contact { display:flex; align-items:center; gap:10px; font-size:14.5px; color:#334155; }
+  .ssf-contact svg { flex-shrink:0; color:var(--mut); }
+  .ssf-wa { display:inline-flex; align-items:center; gap:8px; margin-top:6px; background:#25D366;
+    color:#fff !important; padding:11px 18px; border-radius:999px; font-size:13.5px; font-weight:700;
+    font-family:'Rubik',sans-serif; transition:transform .2s; }
+  .ssf-wa:hover { transform:translateY(-2px); }
+  .ssf-wa svg { fill:#fff; }
+
+  /* trust / payments strip */
+  .ssf-trust { max-width:1200px; margin:0 auto; padding:26px clamp(20px,4vw,32px);
+    border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+  .ssf-pay { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .ssf-pay span { font-size:12.5px; color:var(--mut); margin-right:4px; }
+  .ssf-chip { font-family:'Rubik',sans-serif; font-size:12px; font-weight:700; padding:8px 14px;
+    border-radius:10px; border:1px solid var(--line); background:#fff; color:#334155; }
+  .ssf-chip.mtn { color:#a16207; border-color:#fde68a; background:#fffbeb; }
+  .ssf-chip.orange { color:#c2410c; border-color:#fed7aa; background:#fff7ed; }
+  .ssf-badges { display:flex; gap:18px; flex-wrap:wrap; }
+  .ssf-badges div { display:flex; align-items:center; gap:7px; font-size:13px; color:#475569; }
+  .ssf-badges svg { color:var(--p); }
+
+  /* bottom bar */
+  .ssf-bottom { background:#fff; border-top:1px solid var(--line); }
+  .ssf-bottom-inner { max-width:1200px; margin:0 auto; padding:20px clamp(20px,4vw,32px);
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .ssf-region { display:inline-flex; align-items:center; gap:8px; font-size:13px; color:#334155; }
+  .ssf-region svg { color:var(--mut); }
+  .ssf-legal { display:flex; gap:26px; flex-wrap:wrap; }
+  .ssf-legal a { font-size:13px; color:var(--mut); }
+  .ssf-wordmark { text-align:center; font-family:'Rubik',sans-serif; font-weight:800;
+    font-size:clamp(40px,11vw,120px); letter-spacing:.02em; line-height:1;
+    color:transparent; -webkit-background-clip:text; background-clip:text;
+    background-image:linear-gradient(180deg,#e9eef6 0%,#f5f7fb 100%); padding:18px 0 4px; user-select:none; }
+  .ssf-copy { text-align:center; font-size:12.5px; color:#94a3b8; padding:0 16px 30px; }
+
+  @media (max-width:980px){ .ssf-cols{ grid-template-columns:1fr 1fr 1fr; } .ssf-brand{ grid-column:1/-1; } .ssf-cta-inner{ grid-template-columns:1fr; } }
+  @media (max-width:600px){ .ssf-cols{ grid-template-columns:1fr 1fr; } .ssf-trust,.ssf-bottom-inner{ justify-content:center; text-align:center; } }
+  @media (max-width:420px){ .ssf-cols{ grid-template-columns:1fr; } }
 </style>
 
-<footer class="ss-footer">
-  <div class="ss-footer-cols">
+<footer class="ssf">
 
-    <!-- HELP -->
-    <div>
-      <h4>Help</h4>
-      <p class="ss-foot-lead">You can
-        <a href="tel:+237680517237">call</a> or
-        <a href="mailto:nissiabel45@gmail.com">email us</a>.</p>
-      <ul>
-        <li><a href="#">FAQs</a></li>
-        <li><a href="order-tracking.html">Track Order</a></li>
-        <li><a href="search and browse.html">Find a Shop</a></li>
-      </ul>
+  <!-- CTA / NEWSLETTER -->
+  <div class="ssf-cta">
+    <span class="ssf-cta-blob a"></span><span class="ssf-cta-blob b"></span>
+    <div class="ssf-cta-inner">
+      <div data-reveal>
+        <h3>Sell to all of Cameroon — start in minutes.</h3>
+        <p>Open your shop on ShopSwift, list products with photos &amp; video, get paid by Mobile Money, and reach buyers nationwide.</p>
+        <a class="ds-btn dark lg" href="register.html" style="margin-top:20px;">Open your shop</a>
+      </div>
+      <div data-reveal>
+        <h4 style="color:#fff;opacity:.9;">Get deals &amp; new-shop alerts</h4>
+        <form class="ssf-news" onsubmit="event.preventDefault(); this.reset(); var m=this.querySelector('.ssf-news-msg'); if(m){m.style.display='block';}">
+          <input type="email" placeholder="Your email address" required aria-label="Email address">
+          <button type="submit">Subscribe</button>
+          <div class="ssf-news-msg" style="display:none;width:100%;font-size:13px;color:#dbeafe;margin-top:4px;">✓ Thanks! You’re on the list.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN COLUMNS -->
+  <div class="ssf-main">
+    <div class="ssf-cols">
+      <div class="ssf-brand" data-reveal>
+        <p class="ssf-brand-logo">Shop<b>Swift</b></p>
+        <p>Cameroon’s marketplace for everyday sellers — fashion, food, electronics, crafts and more, delivered with trust.</p>
+        <div class="ssf-social">
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 10-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0022 12z"/></svg></a>
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="#" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.5 8.6L23 22h-6.8l-5-6.6L5.5 22H2.4l8-9.2L1.6 2h7l4.5 6 5.8-6zm-2.4 18h1.9L7.6 4H5.6l10.9 16z"/></svg></a>
+          <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 3c.3 2.2 1.5 3.8 3.9 4v2.6c-1.4 0-2.7-.4-3.9-1.1v6.1A5.6 5.6 0 119.5 9v2.7a2.9 2.9 0 103 2.9V3H16z"/></svg></a>
+        </div>
+      </div>
+
+      <div data-reveal>
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="search-and-browse.html">Browse shops</a></li>
+          <li><a href="search-and-browse.html">Categories</a></li>
+          <li><a href="home.html">Featured</a></li>
+          <li><a href="cart.html">Your cart</a></li>
+          <li><a href="order-tracking.html">Track an order</a></li>
+        </ul>
+      </div>
+
+      <div data-reveal>
+        <h4>Sell</h4>
+        <ul>
+          <li><a href="register.html">Open a shop</a></li>
+          <li><a href="seller-dashboard.html">Seller dashboard</a></li>
+          <li><a href="create-shop.html">Get verified</a></li>
+          <li><a href="#">How it works</a></li>
+          <li><a href="#">Seller fees</a></li>
+        </ul>
+      </div>
+
+      <div data-reveal>
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Help center</a></li>
+          <li><a href="#">FAQs</a></li>
+          <li><a href="#">Delivery &amp; returns</a></li>
+          <li><a href="#">Buyer protection</a></li>
+          <li><a href="#">Report a problem</a></li>
+        </ul>
+      </div>
+
+      <div data-reveal>
+        <h4>Get in touch</h4>
+        <ul>
+          <li class="ssf-contact"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg><a href="tel:+237680517237">+237 680 517 237</a></li>
+          <li class="ssf-contact"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z"/><polyline points="22,6 12,13 2,6"/></svg><a href="mailto:nissiabel45@gmail.com">nissiabel45@gmail.com</a></li>
+        </ul>
+        <a class="ssf-wa" href="https://wa.me/qr/ETXBLTEJD2QNB1" target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.6zm5.426-6.467c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+          Chat on WhatsApp
+        </a>
+      </div>
     </div>
 
-    <!-- SERVICES -->
-    <div>
-      <h4>Services</h4>
-      <ul>
-        <li><a href="search and browse.html">Browse Shops</a></li>
-        <li><a href="register.html">Sell on ShopSwift</a></li>
-        <li><a href="cart.html">Your Cart</a></li>
-        <li><a href="checkout.html">Checkout</a></li>
-      </ul>
+    <!-- TRUST / PAYMENTS -->
+    <div class="ssf-trust">
+      <div class="ssf-pay">
+        <span>We accept</span>
+        <span class="ssf-chip mtn">MTN MoMo</span>
+        <span class="ssf-chip orange">Orange Money</span>
+        <span class="ssf-chip">Cash on Delivery</span>
+      </div>
+      <div class="ssf-badges">
+        <div><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Secure escrow payments</div>
+        <div><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg> Verified shops</div>
+        <div><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></svg> Nationwide delivery</div>
+      </div>
     </div>
+  </div>
 
-    <!-- ABOUT -->
-    <div>
-      <h4>About ShopSwift</h4>
-      <ul>
-        <li><a href="#">Our Story</a></li>
-        <li><a href="#">How It Works</a></li>
-        <li><a href="#">Sustainability</a></li>
-        <li><a href="#">Careers</a></li>
-        <li><a href="#">Ethics &amp; Compliance</a></li>
-      </ul>
-    </div>
-
-    <!-- CONTACT -->
-    <div>
-      <h4>Get in Touch</h4>
-      <ul>
-        <li class="ss-contact-row">
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
-          <a href="tel:+237680517237">+237 680 517 237</a>
-        </li>
-        <li class="ss-contact-row">
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
-          <a href="tel:+237659393275">+237 659 393 275</a>
-        </li>
-        <li class="ss-contact-row">
-          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          <a href="mailto:nissiabel45@gmail.com">nissiabel45@gmail.com</a>
-        </li>
-      </ul>
-      <a class="ss-wa-btn" href="https://wa.me/qr/ETXBLTEJD2QNB1" target="_blank" rel="noopener noreferrer">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.6zm5.426-6.467c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-        Chat on WhatsApp
+  <!-- BOTTOM BAR -->
+  <div class="ssf-bottom">
+    <div class="ssf-bottom-inner">
+      <a class="ssf-region" href="#">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        Cameroon (English)
       </a>
+      <div class="ssf-legal">
+        <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a><a href="#">Sitemap</a>
+      </div>
     </div>
-
+    <div class="ssf-wordmark" aria-hidden="true">SHOPSWIFT</div>
+    <div class="ssf-copy">© 2026 ShopSwift. Online shopping made fast &amp; easy. Built for Cameroon.</div>
   </div>
-
-  <div class="ss-footer-bottom">
-    <a class="ss-region" href="#">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
-      Cameroon (English)
-    </a>
-    <div class="ss-footer-bottom-links">
-      <a href="#">Sitemap</a>
-      <a href="#">Legal &amp; Privacy</a>
-      <a href="#">Cookies</a>
-    </div>
-  </div>
-
-  <div class="ss-footer-brand"><span>SHOPSWIFT</span></div>
-  <div class="ss-footer-copy">© 2026 ShopSwift. Online shopping made fast &amp; easy.</div>
 </footer>

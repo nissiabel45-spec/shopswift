@@ -421,6 +421,30 @@ const AdminAPI = {
   }
 };
 
+/* ── PaymentAPI ───────────────────────────────────────────────────── */
+/* Calls the momo-payment Edge Function (MeSomb). The secret keys live ONLY
+   in the function's environment — never in the browser. */
+const PaymentAPI = {
+  // Buyer pays -> funds collected & held in escrow. service: 'MTN' | 'ORANGE'.
+  async initiate(orderId, amount, phone, service) {
+    const { data, error } = await sb.functions.invoke('momo-payment', {
+      body: { action: 'initiate', order_id: orderId, amount, phone, service }
+    });
+    if (error) throw new Error(error.message || 'Payment service unavailable');
+    if (!data || data.ok === false) throw new Error((data && data.error) || 'Payment was not approved');
+    return data;
+  },
+  // Buyer confirmed delivery -> release held funds to the seller.
+  async release(orderId) {
+    const { data, error } = await sb.functions.invoke('momo-payment', {
+      body: { action: 'release', order_id: orderId }
+    });
+    if (error) throw new Error(error.message || 'Payment service unavailable');
+    if (!data || data.ok === false) throw new Error((data && data.error) || 'Release failed');
+    return data;
+  }
+};
+
 /* ── ReviewsAPI ───────────────────────────────────────────────────── */
 const ReviewsAPI = {
   async list(shopId) {

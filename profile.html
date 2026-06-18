@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Profile - ShopSwift</title>
+  <title>My Profile — ShopSwift</title>
   <link rel="stylesheet" href="assets/edit.css">
+  <link rel="stylesheet" href="assets/design-system.css">
+  <script src="assets/motion.js"></script>
   <style>
     .seller-stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; margin-bottom:20px; }
     .seller-stat { border-radius:10px; padding:14px; text-align:center; }
@@ -199,7 +201,7 @@
         var orders = await OrdersAPI.list();
         if (!orders.length) {
           el.innerHTML = '<div class="empty-profile"><div class="empty-profile-icon"><i class="ti ti-package" style="font-size:2rem;"></i></div>'
-            + '<p>No orders yet. <a href="search and browse.html" style="color:#2563eb;">Start shopping &rarr;</a></p></div>';
+            + '<p>No orders yet. <a href="search-and-browse.html" style="color:#2563eb;">Start shopping &rarr;</a></p></div>';
           return;
         }
         document.getElementById('orders-count').textContent = orders.length;
@@ -230,7 +232,7 @@
           + '<tbody>' + rows + '</tbody></table>';
       } catch(err) {
         el.innerHTML = '<div class="empty-profile"><div class="empty-profile-icon"><i class="ti ti-package" style="font-size:2rem;"></i></div>'
-          + '<p>No orders yet. <a href="search and browse.html" style="color:#2563eb;">Start shopping &rarr;</a></p></div>';
+          + '<p>No orders yet. <a href="search-and-browse.html" style="color:#2563eb;">Start shopping &rarr;</a></p></div>';
       }
     }
 
