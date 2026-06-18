@@ -312,8 +312,10 @@
     async function loadHomeData() {
       let shops = [];
       try { shops = await ShopsAPI.list(); } catch { shops = []; }
-      // live stat counts
       if (shops.length) document.getElementById('stat-shops').textContent = shops.length + (shops.length >= 10 ? '+' : '');
+      ProductsAPI.count().then(n => {
+        if (n) document.getElementById('stat-products').textContent = n.toLocaleString();
+      }).catch(() => {});
       initPromoBanner(shops);
       renderHomeShopsFromList(shops);
     }

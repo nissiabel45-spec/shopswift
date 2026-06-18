@@ -210,6 +210,11 @@ const ProductsAPI = {
     if (error) throw new Error(error.message);
   },
 
+  async count() {
+    const { count } = await sb.from('products').select('id', { count: 'exact', head: true });
+    return count || 0;
+  },
+
   async uploadImage(productId, file) {
     const ext  = file.name.split('.').pop();
     const path = `${productId}/image.${ext}`;
