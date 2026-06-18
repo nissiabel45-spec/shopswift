@@ -43,4 +43,5 @@ nodemon-debug.log*
 docs/
 legacy/
 backend/
+supabase/
 assets/Copilot_*.png

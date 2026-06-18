@@ -11,17 +11,19 @@
     }
   ],
   "rewrites": [
-    { "source": "/search-and-browse", "destination": "/search-and-browse.html" },
-    { "source": "/home", "destination": "/home.html" },
-    { "source": "/shop", "destination": "/shop.html" },
-    { "source": "/cart", "destination": "/cart.html" },
-    { "source": "/checkout", "destination": "/checkout.html" },
-    { "source": "/profile", "destination": "/profile.html" },
-    { "source": "/register", "destination": "/register.html" },
-    { "source": "/product", "destination": "/product.html" },
-    { "source": "/seller-dashboard", "destination": "/seller-dashboard.html" },
-    { "source": "/create-shop", "destination": "/create-shop.html" },
-    { "source": "/order-tracking", "destination": "/order-tracking.html" },
-    { "source": "/admin", "destination": "/admin.html" }
+    { "source": "/home", "destination": "/pages/home.html" },
+    { "source": "/shop", "destination": "/pages/shop.html" },
+    { "source": "/shops", "destination": "/pages/shops.html" },
+    { "source": "/cart", "destination": "/pages/cart.html" },
+    { "source": "/checkout", "destination": "/pages/checkout.html" },
+    { "source": "/profile", "destination": "/pages/profile.html" },
+    { "source": "/register", "destination": "/pages/register.html" },
+    { "source": "/product", "destination": "/pages/product.html" },
+    { "source": "/seller-dashboard", "destination": "/pages/seller-dashboard.html" },
+    { "source": "/create-shop", "destination": "/pages/create-shop.html" },
+    { "source": "/order-tracking", "destination": "/pages/order-tracking.html" },
+    { "source": "/search-and-browse", "destination": "/pages/search-and-browse.html" },
+    { "source": "/admin", "destination": "/pages/admin.html" },
+    { "source": "/project", "destination": "/pages/project.html" }
   ]
 }

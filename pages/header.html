@@ -30,7 +30,8 @@
       flex-shrink: 0;
     }
 
-    .logo { height: 150px; }
+    .logo { height: 40px; width: auto; display: block; }
+    .logo-link { display: flex; align-items: center; text-decoration: none; color: inherit; }
 
     .middle-section {
       flex: 1;
@@ -404,7 +405,13 @@
     <!-- -- ROW 1: top bar -- -->
     <div class="header">
       <div class="left-section">
-        <img class="logo" src="assets/Copilot_20260506_175746.png" alt="ShopSwift Logo">
+        <a href="home.html" class="logo-link">
+          <svg class="logo" viewBox="0 0 160 44" xmlns="http://www.w3.org/2000/svg" aria-label="ShopSwift">
+            <rect width="36" height="36" x="4" y="4" rx="9" fill="#2563eb"/>
+            <path d="M13 22h10M18 17v10M26 19l4 3-4 3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="48" y="29" font-family="system-ui,sans-serif" font-weight="700" font-size="18" fill="currentColor">ShopSwift</text>
+          </svg>
+        </a>
       </div>
 
       <div class="middle-section">
@@ -414,7 +421,7 @@
 
       <div class="right-section">
         <span class="icon-wrap" id="bell-wrap" style="cursor:pointer;" title="Messages &amp; notifications">
-          <img class="notifications-icon" src="assets/notifications.svg" alt="Notifications" onclick="handleBellClick()">
+          <img class="notifications-icon" src="../assets/notifications.svg" alt="Notifications" onclick="handleBellClick()">
           <span class="hdr-badge" id="notif-count" onclick="handleBellClick()"></span>
           <!-- Notification dropdown -->
           <div class="notif-dropdown" id="notifDropdown">
@@ -453,7 +460,7 @@
 
         <!-- HOME -->
         <a class="p1" href="home.html">
-          <img class="home-icon" src="assets/home.svg" alt="Home">
+          <img class="home-icon" src="../assets/home.svg" alt="Home">
           HOME
         </a>
 
