@@ -176,6 +176,7 @@
         <div style="font-size:12px;color:#6b7280;margin-bottom:4px;">Order Reference</div>
         <div style="font-size:20px;font-weight:800;color:#2563eb;letter-spacing:2px;" id="order-ref">CMK-000000</div>
       </div>
+      <p id="payment-note" style="display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:10px 14px;font-size:13px;color:#92400e;margin-bottom:16px;text-align:left;line-height:1.5;"></p>
       <button onclick="goToTracking()" style="width:100%;padding:14px;background:#2563eb;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px;"><i class="ti ti-arrow-right"></i> Track My Order</button>
       <a href="home.html" style="display:block;font-size:14px;color:#7494ec;text-decoration:none;">Continue Shopping</a>
     </div>
@@ -316,10 +317,13 @@
           try {
             await PaymentAPI.initiate(result.id, total, momoNum, service);
           } catch (payErr) {
-            alert('Your order was created (ref ' + (result.ref || result.id) + ') but the ' +
-                  (service === 'MTN' ? 'MTN MoMo' : 'Orange Money') + ' payment did not go through:\n\n' +
-                  payErr.message + '\n\nYou can retry payment from Track Order.');
-            window.location.href = 'order-tracking.html';
+            const note = document.getElementById('payment-note');
+            note.textContent = '⚠️ Your order was created but the ' +
+              (service === 'MTN' ? 'MTN MoMo' : 'Orange Money') +
+              ' payment could not be processed automatically. You can complete payment from Track Order.';
+            note.style.display = 'block';
+            document.getElementById('order-ref').textContent = result.ref || result.id;
+            document.getElementById('order-success-overlay').style.display = 'flex';
             return;
           }
         }
