@@ -45,3 +45,4 @@ legacy/
 backend/
 supabase/
 assets/Copilot_*.png
+!assets/Copilot_20260506_175746.png
